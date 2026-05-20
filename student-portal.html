@@ -4,751 +4,1450 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Student Portal</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Source Sans 3',Georgia,sans-serif;background:#f4f0f8;color:#1a1a2e;min-height:100vh}
-input,select,button{font-family:'Source Sans 3',Georgia,sans-serif}
-input::placeholder{color:#9aa5b4}
-@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --blue:#2B6BA6;--blue-light:#A8C4DE;--blue-pale:#EBF3FA;--blue-dark:#1a4a7a;
+  --pink:#D94186;--pink-light:#F5B8D4;--pink-pale:#FCE8F2;
+  --gold:#C7A348;--gold-light:#E8D08A;--gold-pale:#FBF5E0;
+  --bg:#F4F7FB;--bg2:#FFFFFF;--surface:#FFFFFF;--surface2:#F0F5FA;
+  --border:#D6E4F0;--border2:#A8C4DE;
+  --text:#1A2E42;--text2:#4A6580;--text3:#8AA4BC;
+  --success:#1A7A55;--success-bg:#E6F5EE;
+  --danger:#C0392B;--danger-bg:#FDECEA;
+  --warn:#A06B00;--warn-bg:#FFF8E6;
+  --info:#1A5A8A;--info-bg:#E6F0FA;
+  --radius:12px;--radius2:8px;
+  --shadow:0 1px 4px rgba(43,107,166,0.08),0 4px 16px rgba(43,107,166,0.06);
+  --shadow2:0 2px 8px rgba(43,107,166,0.12),0 8px 32px rgba(43,107,166,0.08);
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:5px;}
 
-.nav{background:linear-gradient(135deg,#1a1a2e,#0f3460);border-bottom:2px solid #c9a84c;
-  padding:0 28px;display:flex;align-items:center;justify-content:space-between;
-  height:62px;box-shadow:0 4px 20px rgba(0,0,0,.3);position:sticky;top:0;z-index:100}
-.nav-brand{display:flex;align-items:center;gap:10px;color:#c9a84c;font-weight:700;font-size:17px}
+#save-overlay{display:none;position:fixed;inset:0;background:rgba(26,46,66,0.5);backdrop-filter:blur(4px);z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+#save-overlay.active{display:flex;}
+.spinner{width:40px;height:40px;border:3px solid var(--blue-light);border-top-color:var(--blue);border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+#save-overlay p{color:#fff;font-size:14px;font-weight:500;background:var(--blue);padding:8px 20px;border-radius:99px;}
 
-.btn{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:8px;
-  cursor:pointer;font-weight:600;transition:all .18s;padding:10px 20px;font-size:13px}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.btn-pink{background:linear-gradient(135deg,#e91e8c,#c2185b);color:#fff;box-shadow:0 4px 14px rgba(233,30,140,.27)}
-.btn-pink:hover:not(:disabled){filter:brightness(1.1)}
-.btn-gold{background:linear-gradient(135deg,#c9a84c,#a07828);color:#fff;box-shadow:0 4px 14px rgba(201,168,76,.27)}
-.btn-gold:hover:not(:disabled){filter:brightness(1.1)}
-.btn-ghost{background:rgba(255,255,255,.08);color:#ccc;border:1px solid rgba(255,255,255,.15)}
-.btn-ghost:hover{background:rgba(233,30,140,.2)}
-.btn-outline{background:transparent;color:#e91e8c;border:1px solid #e91e8c}
-.btn-outline:hover{background:rgba(233,30,140,.08)}
-.btn-sm{padding:6px 14px;font-size:12px}
-.btn-lg{padding:13px 26px;font-size:15px;width:100%;justify-content:center}
-.btn-edit{padding:5px 10px;border-radius:6px;border:1px solid #2979ff;background:#e8f0fe;
-  color:#1a56b0;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:4px;font-weight:600}
-.btn-del{padding:5px 10px;border-radius:6px;border:1px solid #fca5a5;background:#fee2e2;
-  color:#991b1b;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:4px;font-weight:600}
+.site-header{background:var(--bg2);border-bottom:1px solid var(--border);box-shadow:0 1px 0 var(--border);position:sticky;top:0;z-index:100;}
+.header-inner{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:60px;max-width:1020px;margin:0 auto;}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.logo-mark{width:34px;height:34px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(43,107,166,0.3);}
+.logo-name{font-size:16px;font-weight:700;color:var(--blue);letter-spacing:-0.01em;}
+.logo-sub{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-top:1px;}
 
-.field{margin-bottom:14px}
-.field label{display:block;font-size:11px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:#7a6ea0;margin-bottom:5px}
-.field label.gl{color:#c9a84c}
-.field .req{color:#e91e8c}
-.field input,.field select{width:100%;padding:10px 14px;border-radius:8px;font-size:14px;
-  background:#fff;color:#1a1a2e;border:1px solid #e2d9f3;outline:none;transition:border .2s}
-.field input:focus,.field select:focus{border-color:#e91e8c}
-.dark-in{background:rgba(255,255,255,.06)!important;color:#e8eaf6!important;border-color:rgba(255,255,255,.12)!important}
-.dark-in:focus{border-color:#c9a84c!important}
-.iw{position:relative}.iw svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:#5a6890}
-.iw input{padding-left:44px!important}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.screen{display:none;padding:2rem 1rem;min-height:calc(100vh - 60px);animation:fadeUp 0.25s ease;}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
 
-.page{max-width:940px;margin:0 auto;padding:28px 20px}
-.card{background:#fff;border-radius:14px;border:1px solid #ede5f8;box-shadow:0 2px 12px rgba(0,0,0,.05);padding:20px 24px}
-.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px}
-.sc{background:#fff;border-radius:12px;padding:16px 18px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
-.sv{font-size:26px;font-weight:700;line-height:1}.sl{font-size:11px;color:#888;margin-top:4px;letter-spacing:.05em}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);}
+.section-title{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue);margin-bottom:1rem;padding-bottom:8px;border-bottom:2px solid var(--blue-pale);display:flex;align-items:center;gap:6px;}
+label.lbl{display:block;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text2);margin-bottom:5px;}
 
-.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
-.bq{background:#e8f0fe;color:#1a56b0;border:1px solid #93b4f5}
-.be{background:#fce8f3;color:#9d174d;border:1px solid #f0a0cc}
-.ba{background:#fdf3e0;color:#92400e;border:1px solid #e9c06a}
-.dot{width:6px;height:6px;border-radius:50%;display:inline-block;background:currentColor}
+input,textarea,select{width:100%;padding:10px 13px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius2);font-size:14px;font-family:'Outfit',sans-serif;color:var(--text);outline:none;transition:border 0.2s,box-shadow 0.2s;}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,107,166,0.1);background:#fff;}
+textarea{resize:vertical;min-height:72px;}
+input[type="file"]{padding:8px;cursor:pointer;background:#fff;}
+input::placeholder,textarea::placeholder{color:var(--text3);}
 
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;
-  display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
-.modal{background:#fff;border-radius:16px;padding:28px 32px;width:100%;max-width:480px;
-  max-height:88vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.35);animation:slideUp .25s ease}
-.mhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;border-bottom:2px solid #c9a84c;padding-bottom:14px}
-.mhdr h3{font-size:17px;color:#1a1a2e;font-family:'Playfair Display',serif;margin:0}
-.mclose{background:none;border:none;font-size:24px;cursor:pointer;color:#aaa;line-height:1}
-.mfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid #f0e6fa}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:var(--radius2);font-size:14px;font-weight:600;font-family:'Outfit',sans-serif;cursor:pointer;transition:all 0.15s;letter-spacing:0.01em;}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--blue);color:#fff;padding:10px 20px;box-shadow:0 2px 8px rgba(43,107,166,0.25);}
+.btn-primary:hover{background:var(--blue-dark);}
+.btn-pink{background:var(--pink);color:#fff;padding:10px 20px;}
+.btn-pink:hover{background:#be3370;}
+.btn-gold{background:var(--gold);color:#fff;padding:10px 20px;}
+.btn-gold:hover{background:#a98830;}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text2);padding:9px 16px;}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-pale);}
+.btn-danger{background:var(--danger-bg);border:1px solid rgba(192,57,43,0.2);color:var(--danger);padding:8px 14px;}
+.btn-danger:hover{background:#fad5d2;}
+.btn-success{background:var(--success-bg);border:1px solid rgba(26,122,85,0.2);color:var(--success);padding:8px 14px;}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-full{width:100%;}
+.btn-icon{width:30px;height:30px;padding:0;border-radius:6px;flex-shrink:0;}
 
-#toast{position:fixed;bottom:28px;right:28px;z-index:900;color:#fff;padding:12px 22px;
-  border-radius:10px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3);
-  animation:slideUp .3s ease;display:none;align-items:center;gap:8px}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600;font-family:'JetBrains Mono',monospace;letter-spacing:0.03em;}
+.badge-blue{background:var(--info-bg);color:var(--blue);border:1px solid rgba(43,107,166,0.2);}
+.badge-pink{background:var(--pink-pale);color:var(--pink);border:1px solid rgba(217,65,134,0.2);}
+.badge-gold{background:var(--gold-pale);color:var(--gold);border:1px solid rgba(199,163,72,0.25);}
+.badge-success{background:var(--success-bg);color:var(--success);border:1px solid rgba(26,122,85,0.2);}
+.badge-danger{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(192,57,43,0.2);}
+.badge-warn{background:var(--warn-bg);color:var(--warn);border:1px solid rgba(160,107,0,0.2);}
+.badge-muted{background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
 
-.tabs{display:flex;gap:8px;margin-bottom:20px;background:rgba(255,255,255,.7);
-  border-radius:12px;padding:5px;border:1px solid #e2d9f3;width:fit-content}
-.tb{display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9px;border:none;
-  cursor:pointer;font-size:13px;color:#7a6ea0;background:transparent;transition:all .18s}
-.tb.on{background:linear-gradient(135deg,#e91e8c,#c2185b);color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(233,30,140,.3)}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 14px;text-align:center;box-shadow:var(--shadow);}
+.stat-box .s-val{font-size:26px;font-weight:700;margin-bottom:3px;font-family:'JetBrains Mono',monospace;line-height:1;}
+.stat-box .s-lbl{font-size:11px;letter-spacing:0.07em;text-transform:uppercase;color:var(--text2);font-weight:600;}
 
-.tbl{background:#fff;border-radius:14px;border:1px solid #ede5f8;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-.th{padding:11px 20px;background:linear-gradient(135deg,#1a1a2e,#0f3460);border-bottom:2px solid #c9a84c;display:grid;gap:8px}
-.th span{color:#c9a84c;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
-.tr{padding:13px 20px;display:grid;gap:8px;align-items:center;transition:background .15s}
-.tr:hover{background:#f0e9fa!important}
-.tr:not(:last-child){border-bottom:1px solid #f3edfb}
+.tabs{display:flex;gap:2px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:3px;margin-bottom:1.5rem;overflow-x:auto;}
+.tab{flex:1;padding:8px 14px;border:none;background:transparent;color:var(--text2);font-size:13px;font-weight:600;font-family:'Outfit',sans-serif;border-radius:7px;cursor:pointer;transition:all 0.18s;white-space:nowrap;text-align:center;}
+.tab.active{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(43,107,166,0.25);}
+.tab:hover:not(.active){color:var(--blue);background:var(--blue-pale);}
 
-.srow{background:#fff;border-radius:12px;padding:14px 20px;border:1px solid #ede5f8;
-  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-  box-shadow:0 2px 6px rgba(0,0,0,.04);margin-bottom:9px;transition:transform .15s}
-.srow:hover{transform:translateX(4px)}
-.mbar{width:100%;height:4px;background:#f0e6fa;border-radius:2px;overflow:hidden;margin-top:8px}
+.modal-bg{position:fixed;inset:0;background:rgba(26,46,66,0.45);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:200;}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.75rem;width:100%;max-width:480px;margin:1rem;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow2);}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;}
+.modal-title{font-size:17px;font-weight:700;color:var(--text);}
+.modal-close{background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.modal-close:hover{background:var(--danger-bg);color:var(--danger);}
+.divider{border:none;border-top:1px solid var(--border);margin:1rem 0;}
+.error-msg{color:var(--danger);font-size:12px;margin-top:6px;min-height:18px;font-weight:500;}
+.form-grid{display:grid;gap:12px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 
-.aerr{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#fca5a5;
-  border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:14px;display:none}
-.awarn{background:#fee2e2;border:1px solid #fca5a5;border-radius:10px;padding:11px 16px;color:#991b1b;font-size:13px;margin-bottom:16px}
-.empty{background:#fff;border-radius:14px;border:1px dashed #e2d9f3;padding:40px;text-align:center;color:#bbb;font-size:14px}
+.list-item{display:flex;align-items:center;padding:13px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);cursor:pointer;transition:all 0.15s;gap:12px;box-shadow:var(--shadow);}
+.list-item:hover{border-color:var(--blue);background:var(--blue-pale);box-shadow:var(--shadow2);transform:translateY(-1px);}
+.list-item .li-icon{width:38px;height:38px;border-radius:9px;background:var(--blue-pale);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px;}
+.list-item .li-body{flex:1;min-width:0;}
+.list-item .li-name{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.list-item .li-sub{font-size:12px;color:var(--text2);margin-top:2px;font-family:'JetBrains Mono',monospace;}
+.list-item .li-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
 
-.pw{max-width:9px;background:#f0e6fa;border-radius:5px;overflow:hidden;margin:8px 0;height:9px}
-.pf{height:100%;border-radius:5px;background:linear-gradient(90deg,#e91e8c,#2979ff)}
+.week-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:1.5rem;}
+.week-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);padding:14px;text-align:center;box-shadow:var(--shadow);}
+.week-card .wk-lbl{font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text2);font-weight:700;margin-bottom:8px;}
+.week-card .wk-score{font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace;line-height:1.1;}
+.week-card .wk-denom{font-size:12px;font-weight:400;color:var(--text2);}
+.week-card .wk-bar{height:4px;background:var(--border);border-radius:99px;margin-top:10px;overflow:hidden;}
+.week-card .wk-fill{height:100%;border-radius:99px;}
 
-/* HOME */
-#sh{display:flex;align-items:center;justify-content:center;
-  min-height:100vh;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);
-  padding:24px;position:relative;overflow:hidden}
-.blob{position:absolute;border-radius:50%;pointer-events:none}
-.hc{background:rgba(255,255,255,.04);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.10);
-  border-radius:16px;padding:40px 36px;width:100%;max-width:460px;
-  box-shadow:0 24px 64px rgba(0,0,0,.4);animation:slideUp .5s ease}
-.rg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
-.rc{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;
-  padding:26px 18px;text-align:center;cursor:pointer;transition:all .2s}
-.rc:hover{background:rgba(255,255,255,.1);transform:translateY(-3px)}
-.ri{font-size:30px;margin-bottom:8px}
-.rt{color:#fff;font-weight:700;font-size:14px;margin-bottom:3px}
-.rd{color:#8899bb;font-size:11px}
-.div{height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.4),transparent);margin:18px 0}
+.att-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
+.att-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;box-shadow:var(--shadow);}
+.att-card .at-icon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:17px;font-weight:700;}
+.att-card .at-val{font-size:24px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.att-card .at-lbl{font-size:10px;letter-spacing:0.07em;text-transform:uppercase;margin-top:5px;font-weight:700;}
 
-/* BANNER */
-.bnr{background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:14px;
-  padding:22px 26px;margin-bottom:24px;border:1px solid rgba(201,168,76,.3);
-  display:flex;flex-wrap:wrap;align-items:center;gap:16px;
-  box-shadow:0 8px 32px rgba(0,0,0,.2);animation:slideUp .4s ease}
-.bav{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#e91e8c,#2979ff);
-  display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;
-  color:#fff;flex-shrink:0;box-shadow:0 4px 14px rgba(233,30,140,.4)}
-.sp{text-align:center;background:rgba(255,255,255,.06);border-radius:10px;
-  padding:10px 16px;min-width:80px;border:1px solid rgba(255,255,255,.08)}
-.spv{font-size:20px;font-weight:700;line-height:1}
-.spl{font-size:10px;color:#9ea8c0;margin-top:3px;letter-spacing:.06em}
+.content-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;box-shadow:var(--shadow);transition:all 0.15s;}
+.content-card:hover{border-color:var(--blue-light);box-shadow:var(--shadow2);}
+.content-card .cc-week{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--blue);margin-bottom:5px;letter-spacing:0.07em;font-weight:700;text-transform:uppercase;}
+.content-card .cc-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.content-card .cc-desc{font-size:13px;color:var(--text2);line-height:1.55;margin-bottom:12px;}
+.content-grid{display:grid;gap:10px;}
 
-.screen{display:none;min-height:100vh}
-.screen.on{display:block}
-#sh.on{display:flex}
+.remarks-box{background:var(--gold-pale);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:12px 16px;}
+.remarks-box p{font-size:13px;color:#7a5a00;font-style:italic;line-height:1.6;}
 
-/* ADMIN TABLE */
-.atg{grid-template-columns:2fr 1.2fr 1fr 1fr 1fr auto}
-.att3{grid-template-columns:1fr 1fr 1fr}
-.att4{grid-template-columns:1fr 1fr 1fr auto}
+.dash-hero{background:linear-gradient(135deg,var(--blue) 0%,#3a82c4 100%);border-radius:16px;padding:22px 24px;margin-bottom:1.5rem;display:flex;align-items:center;gap:18px;position:relative;overflow:hidden;box-shadow:0 4px 20px rgba(43,107,166,0.25);}
+.dash-hero::after{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:rgba(255,255,255,0.07);border-radius:50%;pointer-events:none;}
+.dh-avatar{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:#fff;flex-shrink:0;font-family:'JetBrains Mono',monospace;}
+.dh-name{font-size:19px;font-weight:700;color:#fff;letter-spacing:-0.01em;}
+.dh-meta{font-size:13px;color:rgba(255,255,255,0.78);margin-top:2px;}
+.dh-badge{display:inline-block;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--gold-light);background:rgba(199,163,72,0.25);border:1px solid rgba(199,163,72,0.4);padding:2px 10px;border-radius:99px;margin-top:5px;font-weight:600;}
+
+.t-hero{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 22px;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;box-shadow:var(--shadow);border-left:4px solid var(--blue);}
+.t-hero h2{font-size:18px;font-weight:700;color:var(--text);}
+.t-hero p{font-size:13px;color:var(--text2);margin-top:2px;}
+
+.score-table{width:100%;border-collapse:collapse;}
+.score-table th{font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text2);padding:8px 10px;border-bottom:2px solid var(--border);text-align:left;font-weight:700;}
+.score-table td{padding:7px 10px;border-bottom:1px solid var(--border);}
+.score-table tr:last-child td{border-bottom:none;}
+.score-table input{padding:6px 8px;font-size:14px;font-family:'JetBrains Mono',monospace;text-align:center;}
+
+.att-edit-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.att-edit-row:last-child{border-bottom:none;}
+
+.prog-bar{height:7px;background:var(--border);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:99px;}
+
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.contact-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;transition:all 0.15s;box-shadow:var(--shadow);cursor:pointer;}
+.contact-card:hover{border-color:var(--blue);box-shadow:var(--shadow2);transform:translateY(-2px);}
+.contact-card .cc-icon{font-size:26px;margin-bottom:8px;}
+.contact-card .cc-lbl{font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text2);margin-bottom:5px;font-weight:700;}
+.contact-card .cc-val{font-size:14px;font-weight:600;color:var(--blue);word-break:break-all;}
+
+.empty{text-align:center;padding:3rem 1rem;}
+.empty .e-icon{font-size:38px;margin-bottom:12px;opacity:0.4;}
+.empty .e-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:5px;}
+.empty .e-sub{font-size:13px;color:var(--text2);}
+
+.login-wrap{max-width:400px;margin:0 auto;padding-top:2rem;}
+.login-logo{text-align:center;margin-bottom:2rem;}
+.login-icon{width:68px;height:68px;background:var(--blue);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 6px 24px rgba(43,107,166,0.3);}
+.login-title{font-size:24px;font-weight:700;color:var(--text);margin-bottom:6px;letter-spacing:-0.02em;}
+.login-sub{font-size:14px;color:var(--text2);line-height:1.55;}
+.toggle-link{font-size:13px;color:var(--blue);cursor:pointer;text-align:center;display:block;margin-top:1rem;font-weight:600;}
+.toggle-link:hover{color:var(--blue-dark);text-decoration:underline;}
+
+.site-footer{text-align:center;padding:1.5rem;font-size:11px;color:var(--text3);border-top:1px solid var(--border);margin-top:3rem;font-family:'JetBrains Mono',monospace;letter-spacing:0.04em;}
 
 @media(max-width:640px){
-  .atg{grid-template-columns:1fr 1fr}
-  .att4{grid-template-columns:1fr 1fr}
-  .nav{padding:0 14px}.page{padding:16px 12px}
-  .modal{padding:20px 16px}.bnr{padding:16px 18px}.hc{padding:28px 20px}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .att-grid{grid-template-columns:repeat(2,1fr);}
+  .contact-grid{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .header-inner{padding:0 14px;}
+  .screen{padding:1.25rem 0.75rem;}
+  .dash-hero{padding:16px 18px;}
 }
+@media(max-width:400px){.week-grid{grid-template-columns:repeat(2,1fr);}}
 </style>
 </head>
 <body>
 
-<!-- HOME -->
-<div id="sh" class="on">
-  <div class="blob" style="top:-80px;left:-80px;width:340px;height:340px;background:radial-gradient(circle,rgba(233,30,140,.13) 0%,transparent 70%)"></div>
-  <div class="blob" style="bottom:-100px;right:-60px;width:400px;height:400px;background:radial-gradient(circle,rgba(41,121,255,.1) 0%,transparent 70%)"></div>
-  <div class="blob" style="top:40%;left:55%;width:220px;height:220px;background:radial-gradient(circle,rgba(201,168,76,.1) 0%,transparent 70%)"></div>
-  <div class="hc">
-    <div style="text-align:center;margin-bottom:22px">
-      <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#e91e8c,#2979ff);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 4px 24px rgba(233,30,140,.4)">🎓</div>
-      <h1 style="color:#fff;font-size:24px;font-weight:700;margin-bottom:5px;font-family:'Playfair Display',serif">Student Portal</h1>
-      <p style="color:#9ea8c0;font-size:13px">Select how you'd like to sign in</p>
-    </div>
-    <div class="div"></div>
-    <div id="rc">
-      <div class="rg">
-        <div class="rc" onclick="showSL()"><div class="ri">🎒</div><div class="rt">I'm a Student</div><div class="rd">View my scores &amp; attendance</div></div>
-        <div class="rc" onclick="showAL()"><div class="ri">📋</div><div class="rt">I'm a Teacher</div><div class="rd">Manage students &amp; records</div></div>
-      </div>
-    </div>
-    <!-- Student login -->
-    <div id="slf" style="display:none">
-      <button onclick="showRC()" style="background:none;border:none;color:#667;cursor:pointer;font-size:13px;margin-bottom:16px;padding:0">← Back</button>
-      <h2 style="color:#fff;font-size:17px;font-weight:700;margin-bottom:16px;font-family:'Playfair Display',serif">Student Sign In</h2>
-      <div class="field">
-        <label class="gl">School Email <span class="req">*</span></label>
-        <div class="iw"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><input id="se" class="dark-in" type="email" placeholder="yourname@college.edu"/></div>
-      </div>
-      <div class="field">
-        <label class="gl">Student Number <span class="req">*</span></label>
-        <div class="iw"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg><input id="sn" class="dark-in" type="text" placeholder="e.g. 2024-0001"/></div>
-      </div>
-      <div class="field">
-        <label class="gl">Subject Code <span class="req">*</span></label>
-        <div class="iw"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 012-2h12a2 2 0 012 2v13"/><path d="M4 19a2 2 0 002 2h12a2 2 0 002-2"/><path d="M9 10h6M9 14h4"/></svg><input id="sc2" class="dark-in" type="text" placeholder="e.g. ENG101" onkeydown="if(event.key==='Enter')doSL()"/></div>
-      </div>
-      <div id="se-err" class="aerr"></div>
-      <button class="btn btn-pink btn-lg" onclick="doSL()">Access My Records →</button>
-      <p style="text-align:center;margin-top:14px;font-size:12px;color:#556">🔒 You can only see your own records.</p>
-    </div>
-    <!-- Admin login -->
-    <div id="alf" style="display:none">
-      <button onclick="showRC()" style="background:none;border:none;color:#667;cursor:pointer;font-size:13px;margin-bottom:16px;padding:0">← Back</button>
-      <h2 style="color:#fff;font-size:17px;font-weight:700;margin-bottom:6px;font-family:'Playfair Display',serif">Teacher Admin Panel</h2>
-      <p style="color:#8899bb;font-size:13px;margin-bottom:18px">Enter your admin password to continue.</p>
-      <div class="field">
-        <label class="gl">Admin Password <span class="req">*</span></label>
-        <div class="iw"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3"/></svg><input id="apw" class="dark-in" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAL()"/></div>
-      </div>
-      <div id="ae-err" class="aerr"></div>
-      <button class="btn btn-gold btn-lg" onclick="doAL()">Enter Admin Panel →</button>
-      <p style="text-align:center;margin-top:12px;font-size:11px;color:#445">Default password: <code style="color:#c9a84c">teacher2026</code></p>
-    </div>
-  </div>
+<div id="save-overlay">
+  <div class="spinner"></div>
+  <p id="save-overlay-msg">Loading...</p>
 </div>
 
-<!-- STUDENT DASHBOARD -->
-<div id="ss" class="screen">
-  <nav class="nav">
-    <div class="nav-brand">🎓 Student Portal</div>
-    <div style="display:flex;align-items:center;gap:14px;color:#9ea8c0;font-size:13px">
-      <span>Welcome, <strong id="sw" style="color:#e8d49a"></strong></span>
-      <button class="btn btn-ghost btn-sm" onclick="goHome()">
-        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        Sign Out
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      </div>
+      <div>
+        <div class="logo-name">Student Portal</div>
+        <div class="logo-sub">Grade &amp; Resource Hub</div>
+      </div>
+    </div>
+    <div id="header-actions"></div>
+  </div>
+</header>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="login-wrap">
+    <div class="login-logo">
+      <div class="login-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      </div>
+      <div class="login-title">Welcome Back</div>
+      <div class="login-sub">Enter your Student ID and access code<br>provided by your teacher</div>
+    </div>
+    <div class="card">
+      <div class="form-grid">
+        <div><label class="lbl">Student ID Number</label>
+          <input type="text" id="login-id" placeholder="e.g. 6401234567" autocomplete="off"/></div>
+        <div><label class="lbl">Access Code</label>
+          <input type="text" id="login-code" placeholder="e.g. ABC123" autocomplete="off" style="letter-spacing:0.1em;font-family:'JetBrains Mono',monospace;text-transform:uppercase;"/></div>
+      </div>
+      <p class="error-msg" id="login-error"></p>
+      <button class="btn btn-primary btn-full" style="margin-top:12px;" onclick="doLogin()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Sign In
       </button>
     </div>
-  </nav>
-  <div class="page">
-    <div class="bnr" id="sb"></div>
-    <div class="tabs">
-      <button class="tb on" id="tsc" onclick="stab('sc')">
-        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-        Scores &amp; Grades
+    <a class="toggle-link" onclick="showTeacherPanel()">Teacher / Admin login →</a>
+  </div>
+</div>
+
+<!-- STUDENT -->
+<div id="screen-student" class="screen">
+  <div style="max-width:780px;margin:0 auto;">
+    <div class="dash-hero">
+      <div class="dh-avatar" id="stu-avatar"></div>
+      <div style="flex:1;">
+        <div class="dh-name" id="stu-name-display"></div>
+        <div class="dh-meta" id="stu-meta-display"></div>
+        <div class="dh-badge" id="stu-course-display"></div>
+      </div>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.35);flex-shrink:0;" onclick="doLogout()">Sign out</button>
+    </div>
+    <div class="tabs" id="stu-tabs">
+      <button class="tab active" onclick="stuTab('scores',this)">📊 Scores</button>
+      <button class="tab" onclick="stuTab('attendance',this)">📅 Attendance</button>
+      <button class="tab" onclick="stuTab('lessons',this)">📖 Lessons</button>
+      <button class="tab" onclick="stuTab('homework',this)">📝 Homework</button>
+      <button class="tab" onclick="stuTab('contact',this)">💬 Contact</button>
+    </div>
+    <div id="stu-content"></div>
+  </div>
+</div>
+
+<!-- TEACHER -->
+<div id="screen-teacher" class="screen">
+  <div style="max-width:780px;margin:0 auto;">
+    <div id="t-hero-area"></div>
+    <div id="t-content"></div>
+  </div>
+</div>
+
+<!-- MODAL: Teacher login -->
+<div id="modal-teacher-login" style="display:none;" class="modal-bg">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-header">
+      <div class="modal-title">Teacher Login</div>
+      <button class="modal-close" onclick="closeTeacherLogin()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div><label class="lbl">Username</label><input type="text" id="teacher-user-input" placeholder="Username" autocomplete="username"/></div>
+      <div><label class="lbl">Password</label><input type="password" id="teacher-pass-input" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')verifyTeacher()"/></div>
+    </div>
+    <p class="error-msg" id="teacher-login-error"></p>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="verifyTeacher()">Enter</button>
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeTeacherLogin()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Admin settings -->
+<div id="modal-admin-settings" style="display:none;" class="modal-bg">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-header">
+      <div class="modal-title">Admin Credentials</div>
+      <button class="modal-close" onclick="closeAdminSettings()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div><label class="lbl">New Username</label><input type="text" id="admin-new-user" placeholder="Enter new username"/></div>
+      <hr class="divider">
+      <div><label class="lbl">New Password</label><input type="password" id="admin-new-pass" placeholder="Min. 6 characters"/></div>
+      <div><label class="lbl">Confirm Password</label><input type="password" id="admin-confirm-pass" placeholder="Re-enter password"/></div>
+    </div>
+    <p class="error-msg" id="admin-settings-error"></p>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveAdminSettings()">Save Changes</button>
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeAdminSettings()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Subject settings -->
+<div id="modal-subject" style="display:none;" class="modal-bg">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-header">
+      <div class="modal-title">Manage Courses</div>
+      <button class="modal-close" onclick="closeSubjectModal()">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;">Edit the name and code for each course.</p>
+    <div id="subjects-editor-list"></div>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveSubjectSettings()">Save Courses</button>
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeSubjectModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Contact settings -->
+<div id="modal-contact" style="display:none;" class="modal-bg">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-header">
+      <div class="modal-title">Contact Information</div>
+      <button class="modal-close" onclick="closeContactModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div><label class="lbl">Email</label><input type="email" id="contact-email" placeholder="your@email.com"/></div>
+      <div><label class="lbl">Phone / Line</label><input type="text" id="contact-phone" placeholder="+66 xx xxx xxxx"/></div>
+      <div><label class="lbl">Office Location</label><input type="text" id="contact-office" placeholder="e.g. Room 301, Building A"/></div>
+    </div>
+    <p class="error-msg" id="contact-error"></p>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveContactSettings()">Save</button>
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeContactModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Student add/edit -->
+<div id="modal-student-edit" style="display:none;" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-stu-title">Add Student</div>
+      <button class="modal-close" onclick="closeStudentModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div><label class="lbl">Full Name</label><input type="text" id="f-name" placeholder="Student full name"/></div>
+      <div><label class="lbl">Student ID Number</label><input type="text" id="f-studentid" placeholder="e.g. 6401234567"/></div>
+      <div class="form-row">
+        <div><label class="lbl">Access Code</label><input type="text" id="f-code" placeholder="e.g. ABC123" style="font-family:'JetBrains Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;"/></div>
+        <div><label class="lbl">Section / Year</label><input type="text" id="f-section" placeholder="e.g. 2A"/></div>
+      </div>
+      <div><label class="lbl">Course</label><select id="f-subject"></select></div>
+      <div><label class="lbl">Remarks (optional)</label><textarea id="f-remarks" placeholder="Notes about this student..."></textarea></div>
+    </div>
+    <p id="student-save-error" class="error-msg"></p>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveStudent()">Save Student</button>
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeStudentModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Lesson add/edit -->
+<div id="modal-lesson" style="display:none;" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-lesson-title">Add Lesson</div>
+      <button class="modal-close" onclick="closeLessonModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div><label class="lbl">Lesson Title</label><input type="text" id="l-title" placeholder="e.g. Introduction to Grammar"/></div>
+      <div><label class="lbl">Week Number</label><input type="number" id="l-week" min="1" max="52" placeholder="e.g. 1"/></div>
+      <div><label class="lbl">Description</label><textarea id="l-desc" placeholder="Brief description of this lesson..."></textarea></div>
+      <div><label class="lbl">Google Drive Link</label><input type="url" id="l-link" placeholder="https://drive.google.com/..."/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveLesson()">Save Lesson</button>
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeLessonModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Homework add/edit -->
+<div id="modal-homework" style="display:none;" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-hw-title">Add Homework</div>
+      <button class="modal-close" onclick="closeHwModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div><label class="lbl">Title</label><input type="text" id="hw-title" placeholder="e.g. Essay — My Weekend"/></div>
+      <div><label class="lbl">Description / Instructions</label><textarea id="hw-desc" placeholder="What students need to do..."></textarea></div>
+      <div><label class="lbl">Due Date</label><input type="date" id="hw-due"/></div>
+      <div><label class="lbl">Google Drive Folder (for submissions)</label><input type="url" id="hw-folder" placeholder="https://drive.google.com/drive/folders/..."/></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveHomework()">Save Homework</button>
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeHwModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Homework submit -->
+<div id="modal-hw-submit" style="display:none;" class="modal-bg">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-submit-title">Submit Homework</div>
+      <button class="modal-close" onclick="closeHwSubmitModal()">✕</button>
+    </div>
+    <p id="modal-submit-desc" style="font-size:13px;color:var(--text2);margin-bottom:1rem;line-height:1.5;"></p>
+    <div class="form-grid">
+      <div><label class="lbl">Upload File (max 10 MB)</label><input type="file" id="hw-file-input"/></div>
+    </div>
+    <p class="error-msg" id="submit-error"></p>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-pink" style="flex:1;" onclick="doSubmitHomework()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        Submit
       </button>
-      <button class="tb" id="tat" onclick="stab('at')">
-        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        Attendance
-      </button>
-    </div>
-    <div id="scp"></div>
-    <div id="sap" style="display:none"></div>
-  </div>
-</div>
-
-<!-- ADMIN PANEL -->
-<div id="sa" class="screen">
-  <nav class="nav">
-    <div class="nav-brand">📋 Teacher Admin Panel</div>
-    <button class="btn btn-ghost btn-sm" onclick="goHome()">
-      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-      Sign Out
-    </button>
-  </nav>
-  <!-- List view -->
-  <div id="alv">
-    <div class="page">
-      <div id="asts" class="sg" style="margin-bottom:24px"></div>
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
-        <div style="flex:1;min-width:200px;position:relative">
-          <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px">🔍</span>
-          <input id="asrch" type="text" oninput="rAL()" placeholder="Search by name, student no., or subject…"
-            style="width:100%;padding:10px 14px 10px 36px;border-radius:8px;border:1px solid #e2d9f3;font-size:13px;outline:none;background:#fff"/>
-        </div>
-        <button class="btn btn-pink btn-sm" onclick="openAS()">
-          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Add Student
-        </button>
-      </div>
-      <div class="tbl">
-        <div class="th atg"><span>Student Name</span><span>Student No.</span><span>Subject</span><span>Scores</span><span>Attendance</span><span>Actions</span></div>
-        <div id="alb"></div>
-      </div>
-    </div>
-  </div>
-  <!-- Detail view -->
-  <div id="adv" style="display:none">
-    <div class="page">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap">
-        <button onclick="closeD()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#888;line-height:1">←</button>
-        <h2 id="dn" style="font-size:18px;font-weight:700;color:#1a1a2e;font-family:'Playfair Display',serif;margin:0"></h2>
-        <span id="dco" class="badge bq"></span>
-        <span id="dinf" style="color:#8899bb;font-size:13px;margin-left:auto"></span>
-      </div>
-      <div id="dsts" class="sg"></div>
-      <div class="tabs">
-        <button class="tb on" id="dtsc" onclick="dtab('sc')">
-          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-          Scores
-        </button>
-        <button class="tb" id="dtat" onclick="dtab('at')">
-          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          Attendance
-        </button>
-      </div>
-      <div id="dsp"></div>
-      <div id="dap" style="display:none"></div>
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeHwSubmitModal()">Cancel</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL -->
-<div id="mb" class="modal-bg" style="display:none" onclick="if(event.target===this)closeM()">
-  <div class="modal" id="mx"></div>
-</div>
+<footer class="site-footer">Student Portal &nbsp;·&nbsp; Powered by Supabase</footer>
 
-<!-- TOAST -->
-<div id="toast"></div>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// ═══════════════════════════════
-// CONFIG — edit these!
-// ═══════════════════════════════
-const TPASS = "teacher2026";
-const SKEY  = "sp_v2";
+// ── CONFIG ────────────────────────────────────────────────────
+const SUPABASE_URL  = 'https://tlfkdmtvfzofdmikscwn.supabase.co'
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRsZmtkbXR2ZnpvZmRtaWtzY3duIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyNjE0NDcsImV4cCI6MjA5NDgzNzQ0N30.zYvC53U89SKsYGBG2S7HxRgU8l64zP4btABhSrkJGd8'
+const EDGE_FN_URL   = 'https://tlfkdmtvfzofdmikscwn.supabase.co/functions/v1/smart-handler'
 
-// ═══════════════════════════════
-// SEED DATA
-// ═══════════════════════════════
-const SEED = [
-  {
-    id:"s1",name:"Juan dela Cruz",email:"jdcruz@college.edu",
-    studentNo:"2024-0001",subjectCode:"ENG101",subject:"English 101 – Academic Writing",
-    scores:[
-      {id:"c1",assessment:"Quiz 1",      date:"Feb 03, 2026",score:18,total:20, type:"quiz"},
-      {id:"c2",assessment:"Quiz 2",      date:"Feb 17, 2026",score:15,total:20, type:"quiz"},
-      {id:"c3",assessment:"Midterm Exam",date:"Mar 05, 2026",score:78,total:100,type:"exam"},
-      {id:"c4",assessment:"Essay 1",     date:"Feb 24, 2026",score:88,total:100,type:"activity"},
-      {id:"c5",assessment:"Recitation",  date:"Mar 01, 2026",score:9, total:10, type:"activity"},
-    ],
-    attendance:[
-      {id:"a1",date:"Jan 13, 2026",day:"Tuesday", status:"present"},
-      {id:"a2",date:"Jan 15, 2026",day:"Thursday",status:"present"},
-      {id:"a3",date:"Jan 20, 2026",day:"Tuesday", status:"present"},
-      {id:"a4",date:"Jan 22, 2026",day:"Thursday",status:"late"},
-      {id:"a5",date:"Jan 27, 2026",day:"Tuesday", status:"present"},
-      {id:"a6",date:"Jan 29, 2026",day:"Thursday",status:"absent"},
-      {id:"a7",date:"Feb 03, 2026",day:"Tuesday", status:"present"},
-      {id:"a8",date:"Feb 05, 2026",day:"Thursday",status:"excused"},
-    ]
-  },
-  {
-    id:"s2",name:"Maria Reyes Santos",email:"mrsantos@college.edu",
-    studentNo:"2024-0002",subjectCode:"ENG101",subject:"English 101 – Academic Writing",
-    scores:[
-      {id:"c6", assessment:"Quiz 1",      date:"Feb 03, 2026",score:20,total:20, type:"quiz"},
-      {id:"c7", assessment:"Quiz 2",      date:"Feb 17, 2026",score:19,total:20, type:"quiz"},
-      {id:"c8", assessment:"Midterm Exam",date:"Mar 05, 2026",score:92,total:100,type:"exam"},
-      {id:"c9", assessment:"Essay 1",     date:"Feb 24, 2026",score:95,total:100,type:"activity"},
-      {id:"c10",assessment:"Recitation",  date:"Mar 01, 2026",score:10,total:10, type:"activity"},
-    ],
-    attendance:[
-      {id:"b1",date:"Jan 13, 2026",day:"Tuesday", status:"present"},
-      {id:"b2",date:"Jan 15, 2026",day:"Thursday",status:"present"},
-      {id:"b3",date:"Jan 20, 2026",day:"Tuesday", status:"present"},
-      {id:"b4",date:"Jan 22, 2026",day:"Thursday",status:"present"},
-      {id:"b5",date:"Jan 27, 2026",day:"Tuesday", status:"present"},
-      {id:"b6",date:"Jan 29, 2026",day:"Thursday",status:"present"},
-      {id:"b7",date:"Feb 03, 2026",day:"Tuesday", status:"present"},
-      {id:"b8",date:"Feb 05, 2026",day:"Thursday",status:"absent"},
-    ]
-  }
-];
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON)
 
-// ═══════════════════════════════
-// DATA
-// ═══════════════════════════════
-function load(){
-  try{ const r=localStorage.getItem(SKEY); if(r) return JSON.parse(r); }catch(e){}
-  const d=JSON.parse(JSON.stringify(SEED));
-  save(d); return d;
+// ── STATE ─────────────────────────────────────────────────────
+let loggedInStudent = null
+let cachedStudents  = null
+let cachedSettings  = null
+let teacherToken    = ''
+let editingId       = null
+let tSubjectCode    = null
+let currentHwSubmit = null
+
+const DEFAULT_SUBJECTS = [
+  {name:'Subject 1',code:'SUB101'},{name:'Subject 2',code:'SUB102'},
+  {name:'Subject 3',code:'SUB103'},{name:'Subject 4',code:'SUB104'}
+]
+
+// ── UTILITIES ─────────────────────────────────────────────────
+function showOverlay(msg='Loading...'){
+  document.getElementById('save-overlay-msg').textContent = msg
+  document.getElementById('save-overlay').classList.add('active')
 }
-function save(d){ try{localStorage.setItem(SKEY,JSON.stringify(d));}catch(e){} }
-function uid(){ return "x"+Math.random().toString(36).slice(2,10); }
+function hideOverlay(){ document.getElementById('save-overlay').classList.remove('active') }
 
-let DB=load(), curStu=null, curDid=null;
-
-const STAT={
-  present:{bg:"#d1fae5",tx:"#065f46",lb:"Present"},
-  late:   {bg:"#fef3c7",tx:"#92400e",lb:"Late"},
-  absent: {bg:"#fee2e2",tx:"#991b1b",lb:"Absent"},
-  excused:{bg:"#ede9fe",tx:"#5b21b6",lb:"Excused"},
-};
-const TBADGE={quiz:"bq",exam:"be",activity:"ba"};
-const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-
-function avg(sc){
-  if(!sc.length) return "0.0";
-  return (sc.map(s=>(s.score/s.total)*100).reduce((a,b)=>a+b,0)/sc.length).toFixed(1);
-}
-function ats(att){
-  const p=att.filter(a=>a.status==="present").length;
-  const l=att.filter(a=>a.status==="late").length;
-  const ab=att.filter(a=>a.status==="absent").length;
-  const ex=att.filter(a=>a.status==="excused").length;
-  const t=att.length;
-  return{present:p,late:l,absent:ab,excused:ex,total:t,pct:t?Math.round(((p+l+ex)/t)*100):0};
-}
-function scol(p){return p>=75?"#065f46":p>=60?"#92400e":"#991b1b";}
-function sbar(p){return p>=75?"linear-gradient(90deg,#10b981,#059669)":p>=60?"linear-gradient(90deg,#f59e0b,#d97706)":"linear-gradient(90deg,#ef4444,#dc2626)";}
-function sc(v,l,c){return `<div class="sc" style="border:1px solid ${c}33"><div class="sv" style="color:${c}">${v}</div><div class="sl">${l}</div></div>`;}
-
-// TOAST
-let tt;
-function toast(msg,type="ok"){
-  const t=document.getElementById("toast");
-  t.style.background=type==="ok"?"#065f46":"#991b1b";
-  t.innerHTML=(type==="ok"?"✓ ":"⚠ ")+msg;
-  t.style.display="flex"; clearTimeout(tt);
-  tt=setTimeout(()=>{t.style.display="none";},2800);
+function esc(str){
+  return String(str==null?'':str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')
 }
 
-// SCREENS
 function show(id){
-  ["sh","ss","sa"].forEach(s=>{
-    const el=document.getElementById(s);
-    el.classList.remove("on");
-    if(s==="sh") el.style.display="none";
-    else el.style.display="none";
-  });
-  const el=document.getElementById(id);
-  if(id==="sh"){el.style.display="flex";}
-  else{el.style.display="block";}
-  window.scrollTo(0,0);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'))
+  document.getElementById(id).classList.add('active')
 }
 
-function goHome(){
-  curStu=null; curDid=null;
-  ["se","sn","sc2","apw"].forEach(i=>{const el=document.getElementById(i); if(el) el.value="";});
-  showRC(); show("sh");
+function getInitials(n){
+  return(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?'
 }
 
-// HOME
-function showRC(){
-  document.getElementById("rc").style.display="block";
-  document.getElementById("slf").style.display="none";
-  document.getElementById("alf").style.display="none";
-}
-function showSL(){
-  document.getElementById("rc").style.display="none";
-  document.getElementById("slf").style.display="block";
-  document.getElementById("se-err").style.display="none";
-}
-function showAL(){
-  document.getElementById("rc").style.display="none";
-  document.getElementById("alf").style.display="block";
-  document.getElementById("ae-err").style.display="none";
+function scoreColor(pct){
+  if(pct>=80) return{text:'var(--success)',bg:'var(--success-bg)',bar:'#1A7A55'}
+  if(pct>=50) return{text:'var(--blue)',bg:'var(--info-bg)',bar:'#2B6BA6'}
+  return{text:'var(--danger)',bg:'var(--danger-bg)',bar:'#C0392B'}
 }
 
-// STUDENT LOGIN
-function doSL(){
-  const em=document.getElementById("se").value.trim().toLowerCase();
-  const sn=document.getElementById("sn").value.trim().toLowerCase();
-  const cd=document.getElementById("sc2").value.trim().toLowerCase();
-  const err=document.getElementById("se-err");
-  err.style.display="none";
-  if(!em||!sn||!cd){err.textContent="Please fill in all fields.";err.style.display="block";return;}
-  DB=load();
-  const f=DB.find(s=>s.email.toLowerCase()===em&&s.studentNo.toLowerCase()===sn&&s.subjectCode.toLowerCase()===cd);
-  if(!f){err.textContent="No matching record found. Please check your details.";err.style.display="block";return;}
-  curStu=f; rSD(); show("ss");
-}
-
-// ADMIN LOGIN
-function doAL(){
-  const pw=document.getElementById("apw").value;
-  const err=document.getElementById("ae-err");
-  err.style.display="none";
-  if(pw!==TPASS){err.textContent="Incorrect password. Please try again.";err.style.display="block";document.getElementById("apw").value="";return;}
-  DB=load(); rAP(); show("sa");
-}
-
-// ══════════════════════════════
-// STUDENT DASHBOARD
-// ══════════════════════════════
-function rSD(){
-  const s=curStu; const st=ats(s.attendance); const ag=avg(s.scores);
-  document.getElementById("sw").textContent=s.name.split(" ")[0];
-  document.getElementById("sb").innerHTML=`
-    <div class="bav">${s.name.charAt(0)}</div>
-    <div style="flex:1;min-width:150px">
-      <div style="color:#fff;font-size:18px;font-weight:700;margin-bottom:2px">${s.name}</div>
-      <div style="color:#9ea8c0;font-size:13px">${s.subject}</div>
-    </div>
-    <div class="sp"><div class="spv" style="color:#e91e8c">${ag}%</div><div class="spl">Avg Score</div></div>
-    <div class="sp"><div class="spv" style="color:#2979ff">${st.pct}%</div><div class="spl">Attendance</div></div>
-    <div class="sp"><div class="spv" style="color:${st.absent>3?"#ef4444":"#c9a84c"}">${st.absent}</div><div class="spl">Absences</div></div>`;
-  rSS(); rSA(); stab("sc");
-}
-function stab(t){
-  document.getElementById("tsc").classList.toggle("on",t==="sc");
-  document.getElementById("tat").classList.toggle("on",t==="at");
-  document.getElementById("scp").style.display=t==="sc"?"block":"none";
-  document.getElementById("sap").style.display=t==="at"?"block":"none";
-}
-function rSS(){
-  const sc=curStu.scores;
-  const e=sc.reduce((a,s)=>a+s.score,0), m=sc.reduce((a,s)=>a+s.total,0);
-  const p=m?((e/m)*100).toFixed(1):0;
-  let h=`<div class="card" style="margin-bottom:16px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <span style="font-size:12px;font-weight:600;color:#7a6ea0;letter-spacing:.08em">OVERALL AVERAGE</span>
-      <span style="font-size:22px;font-weight:700;color:#e91e8c">${p}%</span>
-    </div>
-    <div style="height:9px;background:#f0e6fa;border-radius:5px;overflow:hidden;margin-bottom:6px">
-      <div style="height:100%;width:${p}%;border-radius:5px;background:linear-gradient(90deg,#e91e8c,#2979ff)"></div>
-    </div>
-    <div style="text-align:right;font-size:12px;color:#aaa">${e} / ${m} pts</div>
-  </div>`;
-  if(!sc.length){h+=`<div class="empty">No score records available yet.</div>`;}
-  else sc.forEach(s=>{
-    const sp=((s.score/s.total)*100).toFixed(1);
-    h+=`<div class="srow">
-      <span class="badge ${TBADGE[s.type]||"ba"}">${s.type.toUpperCase()}</span>
-      <div style="flex:1;min-width:110px"><div style="font-weight:600;color:#1a1a2e;font-size:14px">${s.assessment}</div><div style="color:#aaa;font-size:12px">${s.date}</div></div>
-      <div style="text-align:right"><div style="font-size:17px;font-weight:700;color:${scol(sp)}">${s.score}<span style="font-size:12px;color:#bbb;font-weight:400"> / ${s.total}</span></div><div style="font-size:12px;color:#888">${sp}%</div></div>
-      <div class="mbar"><div style="height:100%;width:${sp}%;border-radius:2px;background:${sbar(sp)}"></div></div>
-    </div>`;
-  });
-  document.getElementById("scp").innerHTML=h;
-}
-function rSA(){
-  const att=curStu.attendance; const st=ats(att);
-  let h=`<div class="sg">${sc(st.total,"Total Classes","#2979ff")}${sc(st.present,"Present","#065f46")}${sc(st.late,"Late","#92400e")}${sc(st.absent,"Absent",st.absent>3?"#ef4444":"#991b1b")}${sc(st.excused,"Excused","#5b21b6")}${sc(st.pct+"%","Attendance Rate","#c9a84c")}</div>`;
-  if(st.absent>3) h+=`<div class="awarn">⚠️ You have <strong>${st.absent} absences</strong>. Please be mindful of your attendance standing.</div>`;
-  if(!att.length){h+=`<div class="empty">No attendance records available yet.</div>`;}
-  else{
-    h+=`<div class="tbl"><div class="th att3"><span>Date</span><span>Day</span><span>Status</span></div>`;
-    att.forEach((a,i)=>{
-      const ss=STAT[a.status]||STAT.absent;
-      h+=`<div class="tr att3" style="background:${i%2===0?"#fff":"#faf7fe"}">
-        <span style="font-size:14px;color:#1a1a2e">${a.date}</span>
-        <span style="font-size:14px;color:#7a6ea0">${a.day}</span>
-        <span class="badge" style="background:${ss.bg};color:${ss.tx}"><span class="dot" style="background:${ss.tx}"></span>${ss.lb}</span>
-      </div>`;
-    });
-    h+=`</div>`;
+function calcAtt(arr){
+  const a=arr||[]
+  return{
+    present:a.filter(x=>x.status==='P').length,
+    absent:a.filter(x=>x.status==='A').length,
+    late:a.filter(x=>x.status==='L').length,
+    excused:a.filter(x=>x.status==='E').length
   }
-  document.getElementById("sap").innerHTML=h;
 }
 
-// ══════════════════════════════
-// ADMIN PANEL
-// ══════════════════════════════
-function rAP(){
-  document.getElementById("alv").style.display="block";
-  document.getElementById("adv").style.display="none";
-  rAS(); rAL();
-}
-function rAS(){
-  document.getElementById("asts").innerHTML=
-    sc(DB.length,"Total Students","#2979ff")+
-    sc(new Set(DB.map(s=>s.subjectCode)).size,"Subjects","#c9a84c")+
-    sc(DB.reduce((a,s)=>a+s.scores.length,0),"Score Records","#e91e8c")+
-    sc(DB.reduce((a,s)=>a+s.attendance.length,0),"Attendance Records","#10b981");
-}
-function rAL(){
-  const q=(document.getElementById("asrch")||{value:""}).value.toLowerCase();
-  const f=DB.filter(s=>s.name.toLowerCase().includes(q)||s.studentNo.toLowerCase().includes(q)||s.subjectCode.toLowerCase().includes(q));
-  const b=document.getElementById("alb");
-  if(!f.length){b.innerHTML=`<div class="empty">${q?"No students match your search.":"No students yet. Click 'Add Student' to get started."}</div>`;return;}
-  b.innerHTML=f.map((s,i)=>`
-    <div class="tr atg" style="background:${i%2===0?"#fff":"#faf7fe"}">
-      <div><div style="font-weight:600;color:#1a1a2e;font-size:14px">${s.name}</div><div style="color:#999;font-size:12px;margin-top:2px">${s.email}</div></div>
-      <span style="color:#5a6ea0;font-size:13px">${s.studentNo}</span>
-      <span class="badge bq">${s.subjectCode}</span>
-      <span style="color:#666;font-size:13px">${s.scores.length} entries</span>
-      <span style="color:#666;font-size:13px">${s.attendance.length} sessions</span>
-      <div style="display:flex;gap:6px">
-        <button class="btn-edit" onclick="openD('${s.id}')">
-          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit
-        </button>
-        <button class="btn-del" onclick="delS('${s.id}')">
-          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
-        </button>
-      </div>
-    </div>`).join("");
+function calcAvgPct(scores){
+  const filled=(scores||[]).filter(s=>s.score!==null&&s.score!==undefined&&s.score!=='')
+  if(!filled.length) return 0
+  const total=filled.reduce((a,b)=>a+Number(b.score),0)
+  const max=filled.reduce((a,b)=>a+(Number(b.max_score)||10),0)
+  return max>0?Math.round((total/max)*100):0
 }
 
-// DETAIL
-function openD(id){
-  curDid=id;
-  document.getElementById("alv").style.display="none";
-  document.getElementById("adv").style.display="block";
-  rD(); dtab("sc");
+// ── EDGE FUNCTION CALLER (teacher writes) ─────────────────────
+async function edgeCall(payload){
+  const res = await fetch(EDGE_FN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  return res.json()
 }
-function closeD(){
-  curDid=null;
-  document.getElementById("alv").style.display="block";
-  document.getElementById("adv").style.display="none";
-  rAS(); rAL();
+
+// ── SETTINGS ─────────────────────────────────────────────────
+async function loadSettings(force=false){
+  if(cachedSettings&&!force) return cachedSettings
+  const { data } = await db.from('settings').select('key,value')
+  const map = {}
+  ;(data||[]).forEach(r=>{ map[r.key]=r.value })
+  let subjects=[]
+  try{ subjects=JSON.parse(map['subjects']||'[]') }catch(e){}
+  if(!subjects.length) subjects=DEFAULT_SUBJECTS
+  let contact={}
+  try{ contact=JSON.parse(map['contact']||'{}') }catch(e){}
+  cachedSettings={subjects,contact}
+  return cachedSettings
 }
-function gds(){return DB.find(s=>s.id===curDid);}
-function rD(){
-  const s=gds(); if(!s) return;
-  const st=ats(s.attendance); const ag=avg(s.scores);
-  document.getElementById("dn").textContent=s.name;
-  document.getElementById("dco").textContent=s.subjectCode;
-  document.getElementById("dinf").textContent=s.email+" · "+s.studentNo;
-  document.getElementById("dsts").innerHTML=
-    sc(ag+"%","Avg Score","#e91e8c")+sc(s.scores.length,"Assessments","#2979ff")+
-    sc(st.pct+"%","Attendance Rate","#c9a84c")+sc(st.absent,"Absences",st.absent>3?"#ef4444":"#10b981")+
-    sc(st.excused,"Excused","#5b21b6");
-  rDS(); rDA();
+function getSubjects(){ return cachedSettings?.subjects||DEFAULT_SUBJECTS }
+function getContact(){ return cachedSettings?.contact||{} }
+
+// ── STUDENT LOGIN ─────────────────────────────────────────────
+async function hashString(str){
+  const encoded = new TextEncoder().encode(str)
+  const buffer = await crypto.subtle.digest('SHA-256', encoded)
+  return Array.from(new Uint8Array(buffer)).map(b=>b.toString(16).padStart(2,'0')).join('')
 }
-function dtab(t){
-  document.getElementById("dtsc").classList.toggle("on",t==="sc");
-  document.getElementById("dtat").classList.toggle("on",t==="at");
-  document.getElementById("dsp").style.display=t==="sc"?"block":"none";
-  document.getElementById("dap").style.display=t==="at"?"block":"none";
-}
-function rDS(){
-  const s=gds();
-  let h=`<div style="display:flex;justify-content:flex-end;margin-bottom:12px">
-    <button class="btn btn-pink btn-sm" onclick="openAddSc()">
-      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Score
-    </button></div>`;
-  if(!s.scores.length){h+=`<div class="empty">No scores yet.</div>`;}
-  else s.scores.forEach(sc2=>{
-    const sp=((sc2.score/sc2.total)*100).toFixed(1);
-    h+=`<div class="srow">
-      <span class="badge ${TBADGE[sc2.type]||"ba"}">${sc2.type.toUpperCase()}</span>
-      <div style="flex:1;min-width:100px"><div style="font-weight:600;color:#1a1a2e;font-size:14px">${sc2.assessment}</div><div style="color:#aaa;font-size:12px">${sc2.date}</div></div>
-      <div style="text-align:right"><div style="font-size:16px;font-weight:700;color:${scol(sp)}">${sc2.score}<span style="font-size:12px;color:#bbb;font-weight:400"> / ${sc2.total}</span></div><div style="font-size:12px;color:#888">${sp}%</div></div>
-      <div style="display:flex;gap:6px">
-        <button class="btn-edit" onclick="openEditSc('${sc2.id}')"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-        <button class="btn-del" onclick="delSc('${sc2.id}')"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
-      </div>
-      <div class="mbar"><div style="height:100%;width:${sp}%;border-radius:2px;background:${sbar(sp)}"></div></div>
-    </div>`;
-  });
-  document.getElementById("dsp").innerHTML=h;
-}
-function rDA(){
-  const s=gds();
-  let h=`<div style="display:flex;justify-content:flex-end;margin-bottom:12px">
-    <button class="btn btn-pink btn-sm" onclick="openAddAt()">
-      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Session
-    </button></div>`;
-  if(!s.attendance.length){h+=`<div class="empty">No attendance records yet.</div>`;}
-  else{
-    h+=`<div class="tbl"><div class="th att4"><span>Date</span><span>Day</span><span>Status</span><span></span></div>`;
-    s.attendance.forEach((a,i)=>{
-      const ss=STAT[a.status]||STAT.absent;
-      h+=`<div class="tr att4" style="background:${i%2===0?"#fff":"#faf7fe"}">
-        <span style="font-size:14px;color:#1a1a2e">${a.date}</span>
-        <span style="font-size:14px;color:#7a6ea0">${a.day}</span>
-        <span class="badge" style="background:${ss.bg};color:${ss.tx}"><span class="dot" style="background:${ss.tx}"></span>${ss.lb}</span>
-        <div style="display:flex;gap:6px">
-          <button class="btn-edit" onclick="openEditAt('${a.id}')"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
-          <button class="btn-del" onclick="delAt('${a.id}')"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
-        </div>
-      </div>`;
-    });
-    h+=`</div>`;
+
+async function doLogin(){
+  const sid   = document.getElementById('login-id').value.trim()
+  const code  = document.getElementById('login-code').value.trim().toUpperCase()
+  const errEl = document.getElementById('login-error')
+  if(!sid||!code){ errEl.textContent='Please enter both Student ID and Access Code.'; return }
+  errEl.textContent=''
+  showOverlay('Signing in...')
+  try{
+    // 1. Find student by student_id
+    const { data: students, error } = await db
+      .from('students')
+      .select('*')
+      .eq('student_id', sid)
+    if(error||!students||!students.length){
+      hideOverlay(); errEl.textContent='Student ID not found.'; return
+    }
+    // Try each student record (in case same ID in multiple subjects)
+    const inputHash = await hashString(code)
+    const stu = students.find(s=>s.code_hash===inputHash)
+    if(!stu){ hideOverlay(); errEl.textContent='Incorrect access code.'; return }
+
+    // 2. Load related data
+    const [scoresRes, attRes, lessonsRes, hwRes] = await Promise.all([
+      db.from('scores').select('*').eq('student_id',sid).eq('subject_code',stu.subject_code),
+      db.from('attendance').select('*').eq('student_id',sid).eq('subject_code',stu.subject_code),
+      db.from('lessons').select('*').eq('subject_code',stu.subject_code),
+      db.from('homework').select('*').eq('subject_code',stu.subject_code)
+    ])
+
+    await loadSettings()
+    const subj = getSubjects().find(s=>s.code===stu.subject_code)||{name:stu.subject_code,code:stu.subject_code}
+
+    loggedInStudent = {
+      name: stu.name,
+      studentId: stu.student_id,
+      section: stu.section,
+      subjectCode: stu.subject_code,
+      subjectName: subj.name,
+      remarks: stu.remarks,
+      scores: (scoresRes.data||[]).sort((a,b)=>a.week_num-b.week_num),
+      attendance: (attRes.data||[]).sort((a,b)=>new Date(a.date)-new Date(b.date)),
+      lessons: (lessonsRes.data||[]).sort((a,b)=>Number(a.week_num)-Number(b.week_num)),
+      homework: hwRes.data||[],
+      contact: getContact()
+    }
+
+    hideOverlay()
+    renderStudentDash(loggedInStudent)
+    document.querySelectorAll('#stu-tabs .tab').forEach((t,i)=>t.classList.toggle('active',i===0))
+    stuTab('scores', document.querySelector('#stu-tabs .tab'))
+    show('screen-student')
+    document.getElementById('header-actions').innerHTML=
+      `<span style="font-size:13px;color:var(--text2);margin-right:10px;font-weight:500;">${esc(loggedInStudent.name)}</span>
+       <button class="btn btn-ghost btn-sm" onclick="doLogout()">Sign out</button>`
+  }catch(e){
+    hideOverlay(); errEl.textContent='Connection error. Please check your network.'
   }
-  document.getElementById("dap").innerHTML=h;
 }
 
-// MODALS
-function openM(h){document.getElementById("mx").innerHTML=h;document.getElementById("mb").style.display="flex";}
-function closeM(){document.getElementById("mb").style.display="none";document.getElementById("mx").innerHTML="";}
-
-function openAS(){
-  openM(`<div class="mhdr"><h3>➕ Add New Student</h3><button class="mclose" onclick="closeM()">×</button></div>
-    <div class="field"><label>Full Name <span class="req">*</span></label><input id="mn" type="text" placeholder="e.g. Ana Maria Cruz"/></div>
-    <div class="field"><label>School Email <span class="req">*</span></label><input id="mem" type="email" placeholder="student@college.edu"/></div>
-    <div class="field"><label>Student Number <span class="req">*</span></label><input id="msn" type="text" placeholder="e.g. 2024-0003"/></div>
-    <div class="field"><label>Subject Code <span class="req">*</span></label><input id="mcd" type="text" placeholder="e.g. ENG101"/></div>
-    <div class="field"><label>Subject Name <span class="req">*</span></label><input id="msub" type="text" placeholder="e.g. English 101 – Academic Writing"/></div>
-    <div class="mfoot"><button class="btn btn-outline" onclick="closeM()">Cancel</button><button class="btn btn-pink" onclick="saveAS()">Save Student</button></div>`);
-}
-function saveAS(){
-  const n=v("mn"),em=v("mem"),sn=v("msn"),cd=v("mcd"),sub=v("msub");
-  if(!n||!em||!sn||!cd||!sub){alert("Please fill in all fields.");return;}
-  DB.push({id:uid(),name:n,email:em,studentNo:sn,subjectCode:cd,subject:sub,scores:[],attendance:[]});
-  save(DB);closeM();rAS();rAL();toast("Student added successfully!");
-}
-function delS(id){
-  if(!confirm("Delete this student and all their records?")) return;
-  DB=DB.filter(s=>s.id!==id);save(DB);rAS();rAL();toast("Student deleted.","err");
+function doLogout(){
+  loggedInStudent=null
+  document.getElementById('login-id').value=''
+  document.getElementById('login-code').value=''
+  document.getElementById('login-error').textContent=''
+  document.getElementById('header-actions').innerHTML=''
+  show('screen-login')
 }
 
-function openAddSc(){
-  openM(`<div class="mhdr"><h3>➕ Add Score</h3><button class="mclose" onclick="closeM()">×</button></div>
-    <div class="field"><label>Assessment Name <span class="req">*</span></label><input id="man" type="text" placeholder="e.g. Quiz 1"/></div>
-    <div class="field"><label>Date <span class="req">*</span></label><input id="mad" type="text" placeholder="e.g. Mar 10, 2026"/></div>
-    <div class="grid2">
-      <div class="field"><label>Score <span class="req">*</span></label><input id="msc" type="number" placeholder="85" min="0"/></div>
-      <div class="field"><label>Total Points <span class="req">*</span></label><input id="mto" type="number" placeholder="100" min="1"/></div>
-    </div>
-    <div class="field"><label>Type</label>
-      <select id="mty"><option value="quiz">Quiz</option><option value="exam">Exam</option><option value="activity">Activity</option></select>
-    </div>
-    <div class="mfoot"><button class="btn btn-outline" onclick="closeM()">Cancel</button><button class="btn btn-pink" onclick="saveSc(null)">Add Score</button></div>`);
-}
-function openEditSc(id){
-  const s=gds(),x=s.scores.find(c=>c.id===id);
-  openM(`<div class="mhdr"><h3>✏️ Edit Score</h3><button class="mclose" onclick="closeM()">×</button></div>
-    <div class="field"><label>Assessment Name <span class="req">*</span></label><input id="man" type="text" value="${x.assessment}"/></div>
-    <div class="field"><label>Date <span class="req">*</span></label><input id="mad" type="text" value="${x.date}"/></div>
-    <div class="grid2">
-      <div class="field"><label>Score <span class="req">*</span></label><input id="msc" type="number" value="${x.score}" min="0"/></div>
-      <div class="field"><label>Total Points <span class="req">*</span></label><input id="mto" type="number" value="${x.total}" min="1"/></div>
-    </div>
-    <div class="field"><label>Type</label>
-      <select id="mty"><option value="quiz" ${x.type==="quiz"?"selected":""}>Quiz</option><option value="exam" ${x.type==="exam"?"selected":""}>Exam</option><option value="activity" ${x.type==="activity"?"selected":""}>Activity</option></select>
-    </div>
-    <div class="mfoot"><button class="btn btn-outline" onclick="closeM()">Cancel</button><button class="btn btn-pink" onclick="saveSc('${id}')">Update Score</button></div>`);
-}
-function saveSc(eid){
-  const an=v("man"),ad=v("mad"),sc=parseFloat(v("msc")),to=parseFloat(v("mto")),ty=v("mty");
-  if(!an||!ad||isNaN(sc)||isNaN(to)){alert("Please fill in all fields.");return;}
-  const s=gds();
-  if(eid){Object.assign(s.scores.find(c=>c.id===eid),{assessment:an,date:ad,score:sc,total:to,type:ty});toast("Score updated!");}
-  else{s.scores.push({id:uid(),assessment:an,date:ad,score:sc,total:to,type:ty});toast("Score added!");}
-  save(DB);closeM();rD();
-}
-function delSc(id){
-  if(!confirm("Delete this score?")) return;
-  gds().scores=gds().scores.filter(c=>c.id!==id);save(DB);rD();toast("Score deleted.","err");
+// ── STUDENT DASHBOARD ─────────────────────────────────────────
+function renderStudentDash(stu){
+  document.getElementById('stu-avatar').textContent=getInitials(stu.name)
+  document.getElementById('stu-name-display').textContent=stu.name
+  document.getElementById('stu-meta-display').textContent='ID: '+stu.studentId+(stu.section?' · '+stu.section:'')
+  document.getElementById('stu-course-display').textContent=stu.subjectName||stu.subjectCode
 }
 
-function openAddAt(){
-  openM(`<div class="mhdr"><h3>➕ Add Attendance Session</h3><button class="mclose" onclick="closeM()">×</button></div>
-    <div class="field"><label>Date <span class="req">*</span></label><input id="mdt" type="text" placeholder="e.g. Mar 10, 2026"/></div>
-    <div class="field"><label>Day</label><select id="mdy">${DAYS.map(d=>`<option>${d}</option>`).join("")}</select></div>
-    <div class="field"><label>Status</label>
-      <select id="mst"><option value="present">✅ Present</option><option value="late">⏰ Late</option><option value="absent">❌ Absent</option><option value="excused">📋 Excused</option></select>
-    </div>
-    <div class="mfoot"><button class="btn btn-outline" onclick="closeM()">Cancel</button><button class="btn btn-pink" onclick="saveAt(null)">Add Session</button></div>`);
+function stuTab(tab,el){
+  document.querySelectorAll('#stu-tabs .tab').forEach(t=>t.classList.remove('active'))
+  if(el) el.classList.add('active')
+  const stu=loggedInStudent
+  if(!stu) return
+  const c=document.getElementById('stu-content')
+  switch(tab){
+    case 'scores':     c.innerHTML=renderScoresTab(stu); break
+    case 'attendance': c.innerHTML=renderAttTab(stu); break
+    case 'lessons':    c.innerHTML=renderLessonsTab(stu); break
+    case 'homework':   c.innerHTML=renderHomeworkTab(stu); break
+    case 'contact':    c.innerHTML=renderContactTab(stu); break
+  }
 }
-function openEditAt(id){
-  const s=gds(),a=s.attendance.find(x=>x.id===id);
-  openM(`<div class="mhdr"><h3>✏️ Edit Attendance</h3><button class="mclose" onclick="closeM()">×</button></div>
-    <div class="field"><label>Date <span class="req">*</span></label><input id="mdt" type="text" value="${a.date}"/></div>
-    <div class="field"><label>Day</label><select id="mdy">${DAYS.map(d=>`<option value="${d}" ${d===a.day?"selected":""}>${d}</option>`).join("")}</select></div>
-    <div class="field"><label>Status</label>
-      <select id="mst">
-        <option value="present" ${a.status==="present"?"selected":""}>✅ Present</option>
-        <option value="late"    ${a.status==="late"   ?"selected":""}>⏰ Late</option>
-        <option value="absent"  ${a.status==="absent" ?"selected":""}>❌ Absent</option>
-        <option value="excused" ${a.status==="excused"?"selected":""}>📋 Excused</option>
+
+function renderScoresTab(stu){
+  const scores=stu.scores||[]
+  const avgPct=calcAvgPct(scores)
+  const sc=scoreColor(avgPct)
+  const weekCards=scores.length
+    ? scores.map(s=>{
+        const pct=Math.min(100,Math.round((Number(s.score)/(Number(s.max_score)||10))*100))
+        const c=scoreColor(pct)
+        return `<div class="week-card">
+          <div class="wk-lbl">Week ${esc(s.week_num)}</div>
+          <div class="wk-score" style="color:${c.text}">${esc(s.score)}<span class="wk-denom"> / ${esc(s.max_score||10)}</span></div>
+          <div class="wk-bar"><div class="wk-fill" style="width:${pct}%;background:${c.bar};"></div></div>
+        </div>`
+      }).join('')
+    : `<div class="empty" style="grid-column:1/-1;"><div class="e-icon">📊</div><div class="e-title">No scores yet</div><div class="e-sub">Your scores will appear here once recorded.</div></div>`
+
+  return `
+    <div class="card" style="margin-bottom:1rem;display:flex;align-items:center;gap:18px;padding:16px 20px;">
+      <div style="text-align:center;min-width:80px;">
+        <div style="font-size:32px;font-weight:700;font-family:'JetBrains Mono',monospace;color:${sc.text};line-height:1;">${avgPct}%</div>
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text2);margin-top:3px;font-weight:700;">Average</div>
+      </div>
+      <div style="flex:1;"><div class="prog-bar" style="height:10px;"><div class="prog-fill" style="width:${avgPct}%;background:${sc.bar};"></div></div></div>
+    </div>
+    <div class="section-title">Weekly Scores</div>
+    <div class="week-grid">${weekCards}</div>
+    ${stu.remarks?`<div class="section-title">Teacher's Remarks</div><div class="remarks-box"><p>"${esc(stu.remarks)}"</p></div>`:''}`
+}
+
+function renderAttTab(stu){
+  const att=calcAtt(stu.attendance||[])
+  const defs=[
+    {lbl:'Present',val:att.present,color:'var(--success)',bg:'var(--success-bg)',icon:'✓'},
+    {lbl:'Absent',val:att.absent,color:'var(--danger)',bg:'var(--danger-bg)',icon:'✗'},
+    {lbl:'Late',val:att.late,color:'var(--warn)',bg:'var(--warn-bg)',icon:'!'},
+    {lbl:'Excused',val:att.excused,color:'var(--info)',bg:'var(--info-bg)',icon:'E'},
+  ]
+  const cards=defs.map(a=>`<div class="att-card">
+    <div class="at-icon" style="background:${a.bg};color:${a.color};">${a.icon}</div>
+    <div class="at-val" style="color:${a.color}">${a.val}</div>
+    <div class="at-lbl" style="color:${a.color}">${a.lbl}</div>
+  </div>`).join('')
+  const labels={P:{lbl:'Present',cls:'badge-success'},A:{lbl:'Absent',cls:'badge-danger'},L:{lbl:'Late',cls:'badge-warn'},E:{lbl:'Excused',cls:'badge-blue'}}
+  const rows=(stu.attendance||[]).map(a=>{
+    const d=labels[a.status]||labels['P']
+    return `<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);">
+      <div style="font-size:13px;font-family:'JetBrains Mono',monospace;color:var(--text2);min-width:110px;">${esc(a.date)}</div>
+      <span class="badge ${d.cls}">${d.lbl}</span>
+    </div>`
+  }).join('')
+  return `<div class="att-grid">${cards}</div>
+    <div class="card">
+      <div class="section-title">Attendance Record</div>
+      ${rows||'<div class="empty"><div class="e-icon">📅</div><div class="e-title">No records yet</div></div>'}
+    </div>`
+}
+
+function renderLessonsTab(stu){
+  const lessons=stu.lessons||[]
+  if(!lessons.length) return '<div class="empty"><div class="e-icon">📖</div><div class="e-title">No lessons posted yet</div><div class="e-sub">Check back soon.</div></div>'
+  const cards=lessons.map(l=>`
+    <div class="content-card">
+      ${l.week_num?`<div class="cc-week">Week ${esc(l.week_num)}</div>`:''}
+      <div class="cc-title">${esc(l.title)}</div>
+      ${l.description?`<div class="cc-desc">${esc(l.description)}</div>`:''}
+      ${l.drive_link?`<a href="${esc(l.drive_link)}" target="_blank" rel="noopener noreferrer">
+        <button class="btn btn-primary btn-sm">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Open in Drive
+        </button></a>`:''}
+    </div>`).join('')
+  return `<div class="section-title">Lessons</div><div class="content-grid">${cards}</div>`
+}
+
+function renderHomeworkTab(stu){
+  const hw=stu.homework||[]
+  if(!hw.length) return '<div class="empty"><div class="e-icon">📝</div><div class="e-title">No homework posted yet</div></div>'
+  const now=new Date()
+  const cards=hw.map(h=>{
+    const due=h.due_date?new Date(h.due_date):null
+    const overdue=due&&due<now
+    return `<div class="content-card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;">
+        <div class="cc-title" style="margin:0;">${esc(h.title)}</div>
+        ${h.due_date?`<span class="badge ${overdue?'badge-danger':'badge-warn'}" style="flex-shrink:0;">${overdue?'Overdue · ':'Due: '}${esc(h.due_date)}</span>`:''}
+      </div>
+      ${h.description?`<div class="cc-desc">${esc(h.description)}</div>`:''}
+      <button class="btn btn-pink btn-sm" onclick="openHwSubmit('${esc(h.id)}','${esc(h.title).replace(/'/g,"\\'")}','${esc(h.drive_folder_link||'')}')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+        Submit
+      </button>
+    </div>`
+  }).join('')
+  return `<div class="section-title">Homework</div><div class="content-grid">${cards}</div>`
+}
+
+function renderContactTab(stu){
+  const c=stu.contact||{}
+  if(!c.email&&!c.phone&&!c.office) return '<div class="empty"><div class="e-icon">💬</div><div class="e-title">No contact info available</div></div>'
+  const items=[]
+  if(c.email) items.push({icon:'✉️',lbl:'Email',val:c.email,href:'mailto:'+c.email})
+  if(c.phone) items.push({icon:'📞',lbl:'Phone / Line',val:c.phone,href:'tel:'+c.phone.replace(/\s/g,'')})
+  if(c.office) items.push({icon:'📍',lbl:'Office',val:c.office,href:null})
+  const cards=items.map(i=>`<div class="contact-card" ${i.href?`onclick="window.location='${esc(i.href)}'"`:''}>
+    <div class="cc-icon">${i.icon}</div>
+    <div class="cc-lbl">${i.lbl}</div>
+    <div class="cc-val">${esc(i.val)}</div>
+  </div>`).join('')
+  return `<div class="section-title">Contact</div><div class="contact-grid">${cards}</div>`
+}
+
+// ── HOMEWORK SUBMIT ───────────────────────────────────────────
+function openHwSubmit(hwId, hwTitle, folderLink){
+  currentHwSubmit={id:hwId,title:hwTitle,folderLink}
+  document.getElementById('modal-submit-title').textContent='Submit: '+hwTitle
+  document.getElementById('modal-submit-desc').textContent="Upload your file. It will be saved directly to the teacher's Google Drive."
+  document.getElementById('hw-file-input').value=''
+  document.getElementById('submit-error').textContent=''
+  document.getElementById('modal-hw-submit').style.display='flex'
+}
+function closeHwSubmitModal(){ document.getElementById('modal-hw-submit').style.display='none' }
+
+async function doSubmitHomework(){
+  const file=document.getElementById('hw-file-input').files[0]
+  const errEl=document.getElementById('submit-error')
+  if(!file){errEl.textContent='Please select a file.';return}
+  if(file.size>10*1024*1024){errEl.textContent='File too large. Maximum is 10 MB.';return}
+  showOverlay('Uploading to Drive...')
+  try{
+    const base64=await new Promise((res,rej)=>{
+      const r=new FileReader()
+      r.onload=()=>res(r.result.split(',')[1])
+      r.onerror=()=>rej(new Error('Could not read file'))
+      r.readAsDataURL(file)
+    })
+    const result=await edgeCall({
+      action:'submitHomework',
+      studentId:loggedInStudent.studentId,
+      studentName:loggedInStudent.name,
+      homeworkId:currentHwSubmit.id,
+      homeworkTitle:currentHwSubmit.title,
+      driveFolderLink:currentHwSubmit.folderLink,
+      base64Data:base64,
+      mimeType:file.type||'application/octet-stream',
+      fileName:file.name
+    })
+    hideOverlay()
+    if(result.success){closeHwSubmitModal();showToast('Homework submitted successfully!')}
+    else errEl.textContent=result.error||'Upload failed. Please try again.'
+  }catch(e){hideOverlay();errEl.textContent='Upload error: '+e.message}
+}
+
+// ── TEACHER AUTH ──────────────────────────────────────────────
+function showTeacherPanel(){
+  document.getElementById('teacher-login-error').textContent=''
+  document.getElementById('teacher-user-input').value=''
+  document.getElementById('teacher-pass-input').value=''
+  document.getElementById('modal-teacher-login').style.display='flex'
+}
+function closeTeacherLogin(){ document.getElementById('modal-teacher-login').style.display='none' }
+
+async function verifyTeacher(){
+  const user=document.getElementById('teacher-user-input').value.trim()
+  const pass=document.getElementById('teacher-pass-input').value
+  const errEl=document.getElementById('teacher-login-error')
+  if(!user||!pass){errEl.textContent='Please enter username and password.';return}
+  showOverlay('Verifying...')
+  try{
+    const result=await edgeCall({action:'teacherLogin',username:user,password:pass})
+    hideOverlay()
+    if(result.success){
+      teacherToken=result.token
+      closeTeacherLogin()
+      await loadSettings(true)
+      await loadStudents(true)
+      renderTeacherHome()
+      show('screen-teacher')
+      document.getElementById('header-actions').innerHTML=
+        `<span class="badge badge-blue" style="margin-right:10px;">Teacher</span>
+         <button class="btn btn-ghost btn-sm" onclick="teacherLogout()">Sign out</button>`
+    }else{ errEl.textContent=result.error||'Incorrect credentials.' }
+  }catch(e){ hideOverlay(); errEl.textContent='Connection error.' }
+}
+
+async function teacherLogout(){
+  try{ await edgeCall({action:'teacherLogout',token:teacherToken}) }catch(e){}
+  teacherToken=''
+  cachedStudents=null
+  cachedSettings=null
+  document.getElementById('header-actions').innerHTML=''
+  show('screen-login')
+}
+
+// ── TEACHER: LOAD STUDENTS ────────────────────────────────────
+async function loadStudents(force=false){
+  if(cachedStudents&&!force) return cachedStudents
+  const [stuRes, scoresRes, attRes] = await Promise.all([
+    db.from('students').select('*'),
+    db.from('scores').select('*'),
+    db.from('attendance').select('*')
+  ])
+  const students=(stuRes.data||[]).map(s=>{
+    const out={...s}
+    delete out.code_hash
+    out.scores=(scoresRes.data||[])
+      .filter(r=>String(r.student_id)===String(s.student_id)&&r.subject_code===s.subject_code)
+      .sort((a,b)=>a.week_num-b.week_num)
+    out.attendance=(attRes.data||[])
+      .filter(r=>String(r.student_id)===String(s.student_id)&&r.subject_code===s.subject_code)
+      .sort((a,b)=>new Date(a.date)-new Date(b.date))
+    return out
+  })
+  cachedStudents=students
+  return cachedStudents
+}
+
+// ── TEACHER HOME ──────────────────────────────────────────────
+async function renderTeacherHome(){
+  tSubjectCode=null
+  showOverlay('Loading...')
+  await loadSettings(true)
+  await loadStudents(true)
+  hideOverlay()
+  const subjects=getSubjects()
+  document.getElementById('t-hero-area').innerHTML=`
+    <div class="t-hero">
+      <div><h2>Teacher Dashboard</h2><p>Manage courses, students, lessons, and homework</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-gold" onclick="showSubjectSettings()">⚙ Courses</button>
+        <button class="btn btn-sm btn-pink" onclick="showContactModal()">💬 Contact</button>
+        <button class="btn btn-sm btn-ghost" onclick="showAdminSettings()">🔑 Admin</button>
+      </div>
+    </div>`
+  const cards=subjects.map(s=>{
+    const count=(cachedStudents||[]).filter(st=>String(st.subject_code)===String(s.code)).length
+    return `<div class="list-item" onclick="goToStudents('${esc(s.code)}')">
+      <div class="li-icon">📚</div>
+      <div class="li-body">
+        <div class="li-name">${esc(s.name)}</div>
+        <div class="li-sub">${esc(s.code)}</div>
+      </div>
+      <div class="li-right">
+        <span class="badge badge-blue">${count} student${count!==1?'s':''}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>`
+  }).join('')
+  document.getElementById('t-content').innerHTML=`
+    <div class="section-title">Courses</div>
+    <div style="display:grid;gap:8px;">${cards}</div>`
+}
+
+// ── TEACHER: STUDENT LIST ─────────────────────────────────────
+async function goToStudents(subjectCode){
+  tSubjectCode=subjectCode
+  showOverlay('Loading students...')
+  const subjects=getSubjects()
+  const subj=subjects.find(s=>s.code===subjectCode)||{name:subjectCode,code:subjectCode}
+  const students=await loadStudents(true)
+  hideOverlay()
+  const filtered=students.filter(s=>String(s.subject_code)===String(subjectCode))
+  document.getElementById('t-hero-area').innerHTML=`
+    <div class="t-hero">
+      <div><h2>${esc(subj.name)}</h2><p>${esc(subj.code)} · ${filtered.length} student${filtered.length!==1?'s':''}</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-primary" onclick="showAddStudentFor('${esc(subjectCode)}')">+ Student</button>
+        <button class="btn btn-sm" style="background:var(--info-bg);color:var(--blue);border:1px solid rgba(43,107,166,0.2);" onclick="goToLessons('${esc(subjectCode)}')">📖 Lessons</button>
+        <button class="btn btn-sm" style="background:var(--warn-bg);color:var(--warn);border:1px solid rgba(160,107,0,0.2);" onclick="goToHomework('${esc(subjectCode)}')">📝 Homework</button>
+        <button class="btn btn-ghost btn-sm" onclick="renderTeacherHome()">← Back</button>
+      </div>
+    </div>`
+  const empty=`<div class="empty"><div class="e-icon">👥</div><div class="e-title">No students enrolled yet</div><div class="e-sub">Click "+ Student" to add students to this course.</div></div>`
+  const rows=!filtered.length?empty:filtered.map(s=>{
+    const avgPct=calcAvgPct(s.scores||[])
+    const att=calcAtt(s.attendance||[])
+    const sc=scoreColor(avgPct)
+    return `<div class="list-item" onclick="goToStudent('${esc(s.id)}')">
+      <div class="li-icon" style="background:var(--blue);color:#fff;font-weight:700;font-size:13px;font-family:'JetBrains Mono',monospace;">${getInitials(s.name)}</div>
+      <div class="li-body">
+        <div class="li-name">${esc(s.name)}</div>
+        <div class="li-sub">ID: ${esc(s.student_id)}${s.section?' · '+esc(s.section):''}</div>
+      </div>
+      <div class="li-right">
+        <span class="badge" style="background:${sc.bg};color:${sc.text};">${avgPct}%</span>
+        <span class="badge badge-muted">${att.present}/${(s.attendance||[]).length} present</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>`
+  }).join('')
+  document.getElementById('t-content').innerHTML=`
+    <div class="section-title">Students</div>
+    <div style="display:grid;gap:8px;">${rows}</div>`
+}
+
+// ── TEACHER: STUDENT DETAIL ───────────────────────────────────
+async function goToStudent(id){
+  const students=await loadStudents(true)
+  const stu=students.find(s=>s.id===id)
+  if(!stu) return
+  const subj=getSubjects().find(s=>String(s.code)===String(stu.subject_code))||{name:stu.subject_code}
+  const avgPct=calcAvgPct(stu.scores||[])
+  const sc=scoreColor(avgPct)
+  const att=calcAtt(stu.attendance||[])
+  document.getElementById('t-hero-area').innerHTML=`
+    <div class="t-hero">
+      <div><h2>${esc(stu.name)}</h2><p>ID: ${esc(stu.student_id)}${stu.section?' · '+esc(stu.section):''} · ${esc(subj.name)}</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-primary" onclick="showEditScoresAtt('${esc(id)}')">✎ Edit Records</button>
+        <button class="btn btn-sm" style="background:var(--info-bg);color:var(--blue);border:1px solid rgba(43,107,166,0.2);" onclick="showEditStudentInfo('${esc(id)}')">✎ Edit Info</button>
+        <button class="btn btn-ghost btn-sm" onclick="goToStudents('${esc(stu.subject_code)}')">← Back</button>
+      </div>
+    </div>`
+  const scoreRows=(stu.scores||[]).map(s=>{
+    const pct=Math.min(100,Math.round((Number(s.score)/(Number(s.max_score)||10))*100))
+    const c=scoreColor(pct)
+    return `<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);">
+      <div style="width:70px;font-size:12px;color:var(--text2);font-family:'JetBrains Mono',monospace;font-weight:600;">Week ${esc(s.week_num)}</div>
+      <div style="flex:1;"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${c.bar};"></div></div></div>
+      <div style="font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace;color:${c.text};min-width:80px;text-align:right;">${esc(s.score)} <span style="font-size:11px;font-weight:400;color:var(--text2);">/ ${esc(s.max_score||10)}</span></div>
+    </div>`
+  }).join('')
+  const attLabels={P:{lbl:'Present',cls:'badge-success'},A:{lbl:'Absent',cls:'badge-danger'},L:{lbl:'Late',cls:'badge-warn'},E:{lbl:'Excused',cls:'badge-blue'}}
+  const attRows=(stu.attendance||[]).map(a=>{
+    const d=attLabels[a.status]||attLabels['P']
+    return `<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);">
+      <div style="font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--text2);min-width:110px;">${esc(a.date)}</div>
+      <span class="badge ${d.cls}">${d.lbl}</span>
+    </div>`
+  }).join('')
+  document.getElementById('t-content').innerHTML=`
+    <div class="stat-grid">
+      <div class="stat-box"><div class="s-val" style="color:${sc.text}">${avgPct}%</div><div class="s-lbl">Average</div></div>
+      <div class="stat-box"><div class="s-val" style="color:var(--success)">${att.present}</div><div class="s-lbl">Present</div></div>
+      <div class="stat-box"><div class="s-val" style="color:var(--danger)">${att.absent}</div><div class="s-lbl">Absent</div></div>
+      <div class="stat-box"><div class="s-val" style="color:var(--warn)">${att.late+att.excused}</div><div class="s-lbl">Late/Excused</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+      <div class="card"><div class="section-title">Scores</div>${scoreRows||'<div style="color:var(--text2);font-size:13px;">No scores yet.</div>'}</div>
+      <div class="card"><div class="section-title">Attendance</div>${attRows||'<div style="color:var(--text2);font-size:13px;">No records yet.</div>'}</div>
+    </div>
+    ${stu.remarks?`<div class="card" style="margin-bottom:14px;"><div class="section-title">Remarks</div><div class="remarks-box"><p>"${esc(stu.remarks)}"</p></div></div>`:''}
+    <button class="btn btn-danger btn-sm" onclick="deleteStudent('${esc(id)}','${esc(stu.subject_code)}')">Delete Student</button>`
+}
+
+// ── TEACHER: EDIT SCORES & ATTENDANCE ────────────────────────
+async function showEditScoresAtt(id){
+  const students=await loadStudents(true)
+  const stu=students.find(s=>s.id===id)
+  if(!stu) return
+  const subj=getSubjects().find(s=>String(s.code)===String(stu.subject_code))||{name:stu.subject_code}
+  document.getElementById('t-hero-area').innerHTML=`
+    <div class="t-hero">
+      <div><h2>Edit Records</h2><p>${esc(stu.name)} · ${esc(subj.name)}</p></div>
+      <button class="btn btn-ghost btn-sm" onclick="goToStudent('${esc(id)}')">← Back</button>
+    </div>`
+  let scoreRows=''
+  for(let i=0;i<20;i++){
+    const existing=(stu.scores||[]).find(s=>Number(s.week_num)===(i+1))
+    const score=existing!==undefined?existing.score:''
+    const max=existing!==undefined?(existing.max_score||10):10
+    scoreRows+=`<tr>
+      <td style="color:var(--text2);font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;">Wk ${i+1}</td>
+      <td><input type="number" id="sc-score-${i}" value="${esc(score)}" min="0" placeholder="—" oninput="updateScoreRow(${i})"/></td>
+      <td><input type="number" id="sc-max-${i}" value="${esc(max)}" min="1" placeholder="10" oninput="updateScoreRow(${i})"/></td>
+      <td id="sc-pct-${i}" style="font-size:12px;color:var(--text2);font-family:'JetBrains Mono',monospace;text-align:right;font-weight:600;">—</td>
+    </tr>`
+  }
+  const attRows=(stu.attendance||[]).map((a,i)=>`
+    <div class="att-edit-row" id="att-row-${i}">
+      <input type="date" value="${esc(a.date)}" id="att-date-${i}" style="flex:1;"/>
+      <select id="att-status-${i}" style="flex:1;">
+        <option value="P" ${a.status==='P'?'selected':''}>Present</option>
+        <option value="A" ${a.status==='A'?'selected':''}>Absent</option>
+        <option value="L" ${a.status==='L'?'selected':''}>Late</option>
+        <option value="E" ${a.status==='E'?'selected':''}>Excused</option>
       </select>
+      <button class="btn btn-danger btn-icon btn-sm" onclick="removeAttRow(${i})">✕</button>
+    </div>`).join('')
+  document.getElementById('t-content').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div class="card">
+        <div class="section-title">Scores</div>
+        <table class="score-table">
+          <thead><tr><th>Week</th><th>Score</th><th>Max</th><th style="text-align:right;">%</th></tr></thead>
+          <tbody>${scoreRows}</tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+          <div class="section-title" style="margin:0;border:none;padding:0;">Attendance</div>
+          <button class="btn btn-success btn-sm" onclick="addAttRow()">+ Date</button>
+        </div>
+        <div id="att-rows-container">${attRows}</div>
+      </div>
     </div>
-    <div class="mfoot"><button class="btn btn-outline" onclick="closeM()">Cancel</button><button class="btn btn-pink" onclick="saveAt('${id}')">Update</button></div>`);
-}
-function saveAt(eid){
-  const dt=v("mdt"),dy=v("mdy"),st=v("mst");
-  if(!dt){alert("Please enter a date.");return;}
-  const s=gds();
-  if(eid){Object.assign(s.attendance.find(a=>a.id===eid),{date:dt,day:dy,status:st});toast("Attendance updated!");}
-  else{s.attendance.push({id:uid(),date:dt,day:dy,status:st});toast("Attendance added!");}
-  save(DB);closeM();rD();
-}
-function delAt(id){
-  if(!confirm("Delete this attendance record?")) return;
-  gds().attendance=gds().attendance.filter(a=>a.id!==id);save(DB);rD();toast("Record deleted.","err");
+    <div class="card" style="margin-top:14px;">
+      <div class="section-title">Remarks</div>
+      <textarea id="edit-remarks" placeholder="Optional notes about this student...">${esc(stu.remarks||'')}</textarea>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveScoresAtt('${esc(id)}')">✓ Save All Changes</button>
+      <button class="btn btn-ghost" style="flex:1;" onclick="goToStudent('${esc(id)}')">Cancel</button>
+    </div>`
+  for(let i=0;i<20;i++) updateScoreRow(i)
 }
 
-function v(id){const el=document.getElementById(id);return el?el.value.trim():"";}
+function updateScoreRow(i){
+  const scoreEl=document.getElementById('sc-score-'+i)
+  const maxEl=document.getElementById('sc-max-'+i)
+  const pctEl=document.getElementById('sc-pct-'+i)
+  if(!scoreEl||!maxEl||!pctEl) return
+  const score=parseFloat(scoreEl.value)
+  const max=parseFloat(maxEl.value)||10
+  if(isNaN(score)||scoreEl.value===''){pctEl.textContent='—';pctEl.style.color='var(--text2)';return}
+  const pct=Math.min(100,Math.round((score/max)*100))
+  const c=scoreColor(pct)
+  pctEl.textContent=pct+'%'
+  pctEl.style.color=c.text
+}
+
+function addAttRow(){
+  const container=document.getElementById('att-rows-container')
+  if(!container) return
+  const today=new Date().toISOString().split('T')[0]
+  const idx='new_'+Date.now()
+  const row=document.createElement('div')
+  row.className='att-edit-row'
+  row.id='att-row-'+idx
+  row.innerHTML=`
+    <input type="date" value="${today}" id="att-date-${idx}" style="flex:1;"/>
+    <select id="att-status-${idx}" style="flex:1;">
+      <option value="P">Present</option><option value="A">Absent</option>
+      <option value="L">Late</option><option value="E">Excused</option>
+    </select>
+    <button class="btn btn-danger btn-icon btn-sm" onclick="this.parentElement.remove()">✕</button>`
+  container.appendChild(row)
+}
+
+function removeAttRow(i){ const row=document.getElementById('att-row-'+i); if(row) row.remove() }
+
+async function saveScoresAtt(id){
+  const students=await loadStudents(true)
+  const stu=students.find(s=>s.id===id)
+  if(!stu) return
+  const scores=[]
+  for(let i=0;i<20;i++){
+    const scoreEl=document.getElementById('sc-score-'+i)
+    const maxEl=document.getElementById('sc-max-'+i)
+    if(!scoreEl||scoreEl.value.trim()==='') continue
+    const score=Number(scoreEl.value)
+    const maxScore=Number(maxEl?.value)||10
+    if(isNaN(score)||score<0) continue
+    scores.push({weekNum:i+1,score,maxScore})
+  }
+  const records=[]
+  const container=document.getElementById('att-rows-container')
+  if(container){
+    container.querySelectorAll('[id^="att-row-"]').forEach(row=>{
+      const idx=row.id.replace('att-row-','')
+      const dateEl=document.getElementById('att-date-'+idx)
+      const statusEl=document.getElementById('att-status-'+idx)
+      if(dateEl?.value&&statusEl?.value) records.push({date:dateEl.value,status:statusEl.value})
+    })
+  }
+  const remarks=document.getElementById('edit-remarks')?.value.trim()||''
+  showOverlay('Saving records...')
+  try{
+    const [r1,r2,r3]=await Promise.all([
+      edgeCall({action:'saveScores',student_id:stu.student_id,subject_code:stu.subject_code,scores,token:teacherToken}),
+      edgeCall({action:'saveAttendance',student_id:stu.student_id,subject_code:stu.subject_code,records,token:teacherToken}),
+      edgeCall({action:'saveStudent',data:{id:stu.id,name:stu.name,student_id:stu.student_id,section:stu.section,subject_code:stu.subject_code,remarks},token:teacherToken})
+    ])
+    cachedStudents=null
+    hideOverlay()
+    if(r1.success&&r2.success&&r3.success){
+      await loadStudents(true)
+      showToast('Records saved!')
+      await goToStudent(id)
+    }else showToast('Save error: '+(r1.error||r2.error||r3.error||'Unknown'),'error')
+  }catch(e){hideOverlay();showToast('Connection error','error')}
+}
+
+// ── TEACHER: STUDENT MODAL ────────────────────────────────────
+function showAddStudentFor(subjectCode){
+  editingId=null
+  tSubjectCode=subjectCode
+  ;['f-name','f-studentid','f-code','f-section','f-remarks'].forEach(id=>document.getElementById(id).value='')
+  document.getElementById('student-save-error').textContent=''
+  populateSubjectDropdown(subjectCode)
+  document.getElementById('modal-stu-title').textContent='Add Student'
+  document.getElementById('modal-student-edit').style.display='flex'
+}
+
+function showEditStudentInfo(id){
+  editingId=id
+  const stu=(cachedStudents||[]).find(s=>s.id===id)
+  if(!stu) return
+  document.getElementById('f-name').value=stu.name
+  document.getElementById('f-studentid').value=stu.student_id||''
+  document.getElementById('f-code').value=''
+  document.getElementById('f-section').value=stu.section||''
+  document.getElementById('f-remarks').value=stu.remarks||''
+  document.getElementById('student-save-error').textContent=''
+  populateSubjectDropdown(stu.subject_code)
+  document.getElementById('modal-stu-title').textContent='Edit Student'
+  document.getElementById('modal-student-edit').style.display='flex'
+}
+
+function populateSubjectDropdown(selectedCode){
+  document.getElementById('f-subject').innerHTML=getSubjects().map(s=>
+    `<option value="${esc(s.code)}" ${s.code===selectedCode?'selected':''}>${esc(s.name)} (${esc(s.code)})</option>`
+  ).join('')
+}
+
+async function saveStudent(){
+  const name=document.getElementById('f-name').value.trim()
+  const student_id=document.getElementById('f-studentid').value.trim()
+  const plain_code=document.getElementById('f-code').value.trim().toUpperCase()
+  const section=document.getElementById('f-section').value.trim()
+  const remarks=document.getElementById('f-remarks').value.trim()
+  const subject_code=document.getElementById('f-subject').value
+  const errEl=document.getElementById('student-save-error')
+  if(!name||!student_id){errEl.textContent='Name and Student ID are required.';return}
+  if(!editingId&&!plain_code){errEl.textContent='Access Code is required for new students.';return}
+  showOverlay('Saving student...')
+  const data={
+    id:editingId||('S'+Date.now()),
+    name,student_id,section,subject_code,remarks,
+    ...(plain_code?{plain_code}:{})
+  }
+  try{
+    const result=await edgeCall({action:'saveStudent',data,token:teacherToken})
+    hideOverlay()
+    if(result.success){
+      cachedStudents=null
+      closeStudentModal()
+      await goToStudents(tSubjectCode||subject_code)
+      showToast('Student saved!')
+    }else{ errEl.textContent=result.error||'Save failed.' }
+  }catch(e){hideOverlay();errEl.textContent='Connection error.'}
+}
+
+async function deleteStudent(id,subjectCode){
+  if(!confirm('Delete this student? This cannot be undone.')) return
+  showOverlay('Deleting...')
+  await edgeCall({action:'deleteStudent',id,token:teacherToken})
+  cachedStudents=null
+  hideOverlay()
+  await goToStudents(subjectCode)
+  showToast('Student deleted.')
+}
+
+function closeStudentModal(){ document.getElementById('modal-student-edit').style.display='none' }
+
+// ── TEACHER: LESSONS ──────────────────────────────────────────
+async function goToLessons(subjectCode){
+  tSubjectCode=subjectCode
+  showOverlay('Loading lessons...')
+  const { data: lessons } = await db.from('lessons').select('*').eq('subject_code',subjectCode)
+  hideOverlay()
+  const subj=getSubjects().find(s=>s.code===subjectCode)||{name:subjectCode}
+  document.getElementById('t-hero-area').innerHTML=`
+    <div class="t-hero">
+      <div><h2>Lessons</h2><p>${esc(subj.name)}</p></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm btn-primary" onclick="openLessonModal(null)">+ Add Lesson</button>
+        <button class="btn btn-ghost btn-sm" onclick="goToStudents('${esc(subjectCode)}')">← Back</button>
+      </div>
+    </div>`
+  const sorted=(lessons||[]).sort((a,b)=>Number(a.week_num)-Number(b.week_num))
+  const rows=sorted.length
+    ? sorted.map(l=>`
+      <div class="content-card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+          <div>
+            ${l.week_num?`<div class="cc-week">Week ${esc(l.week_num)}</div>`:''}
+            <div class="cc-title">${esc(l.title)}</div>
+            ${l.description?`<div class="cc-desc">${esc(l.description)}</div>`:''}
+            ${l.drive_link?`<a href="${esc(l.drive_link)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--blue);font-weight:600;">🔗 View in Drive</a>`:''}
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="btn btn-ghost btn-sm" onclick="openLessonModal('${esc(l.id)}','${esc(l.week_num)}','${esc(l.title).replace(/'/g,"\\'")}','${esc(l.description||'').replace(/'/g,"\\'")}','${esc(l.drive_link||'')}')">✎</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteLesson('${esc(l.id)}')">✕</button>
+          </div>
+        </div>
+      </div>`).join('')
+    : '<div class="empty"><div class="e-icon">📖</div><div class="e-title">No lessons yet</div></div>'
+  document.getElementById('t-content').innerHTML=`<div class="content-grid">${rows}</div>`
+}
+
+function openLessonModal(lessonId,weekNum='',title='',desc='',driveLink=''){
+  editingId=lessonId||null
+  document.getElementById('modal-lesson-title').textContent=lessonId?'Edit Lesson':'Add Lesson'
+  document.getElementById('l-title').value=title
+  document.getElementById('l-week').value=weekNum
+  document.getElementById('l-desc').value=desc
+  document.getElementById('l-link').value=driveLink
+  document.getElementById('modal-lesson').style.display='flex'
+}
+function closeLessonModal(){ document.getElementById('modal-lesson').style.display='none' }
+
+async function saveLesson(){
+  const title=document.getElementById('l-title').value.trim()
+  const week_num=document.getElementById('l-week').value
+  const description=document.getElementById('l-desc').value.trim()
+  const drive_link=document.getElementById('l-link').value.trim()
+  if(!title){alert('Please enter a lesson title.');return}
+  showOverlay('Saving lesson...')
+  try{
+    const result=await edgeCall({action:'saveLesson',data:{
+      id:editingId||('L'+Date.now()),
+      subject_code:tSubjectCode,
+      week_num:week_num||null,title,description,drive_link
+    },token:teacherToken})
+    hideOverlay()
+    if(result.success){closeLessonModal();await goToLessons(tSubjectCode);showToast('Lesson saved!')}
+    else showToast(result.error||'Save failed','error')
+  }catch(e){hideOverlay();showToast('Connection error','error')}
+}
+
+async function deleteLesson(id){
+  if(!confirm('Delete this lesson?')) return
+  showOverlay('Deleting...')
+  await edgeCall({action:'deleteLesson',id,token:teacherToken})
+  hideOverlay()
+  await goToLessons(tSubjectCode)
+  showToast('Lesson deleted.')
+}
+
+// ── TEACHER: HOMEWORK ─────────────────────────────────────────
+async function goToHomework(subjectCode){
+  tSubjectCode=subjectCode
+  showOverlay('Loading homework...')
+  const { data: homework } = await db.from('homework').select('*').eq('subject_code',subjectCode)
+  hideOverlay()
+  const subj=getSubjects().find(s=>s.code===subjectCode)||{name:subjectCode}
+  document.getElementById('t-hero-area').innerHTML=`
+    <div class="t-hero">
+      <div><h2>Homework</h2><p>${esc(subj.name)}</p></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm btn-primary" onclick="openHwModal(null)">+ Add Homework</button>
+        <button class="btn btn-ghost btn-sm" onclick="goToStudents('${esc(subjectCode)}')">← Back</button>
+      </div>
+    </div>`
+  const rows=(homework||[]).length
+    ? (homework||[]).map(h=>`
+      <div class="content-card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+          <div style="flex:1;">
+            <div class="cc-title">${esc(h.title)}</div>
+            ${h.due_date?`<div class="cc-week">Due: ${esc(h.due_date)}</div>`:''}
+            ${h.description?`<div class="cc-desc">${esc(h.description)}</div>`:''}
+            ${h.drive_folder_link?`<a href="${esc(h.drive_folder_link)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--blue);font-weight:600;">📁 Submissions Folder</a>`:''}
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="btn btn-ghost btn-sm" onclick="openHwModal('${esc(h.id)}','${esc(h.title).replace(/'/g,"\\'")}','${esc(h.description||'').replace(/'/g,"\\'")}','${esc(h.due_date||'')}','${esc(h.drive_folder_link||'')}')">✎</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteHomeworkItem('${esc(h.id)}')">✕</button>
+          </div>
+        </div>
+      </div>`).join('')
+    : '<div class="empty"><div class="e-icon">📝</div><div class="e-title">No homework yet</div></div>'
+  document.getElementById('t-content').innerHTML=`<div class="content-grid">${rows}</div>`
+}
+
+function openHwModal(hwId,title='',desc='',dueDate='',folder=''){
+  editingId=hwId||null
+  document.getElementById('modal-hw-title').textContent=hwId?'Edit Homework':'Add Homework'
+  document.getElementById('hw-title').value=title
+  document.getElementById('hw-desc').value=desc
+  document.getElementById('hw-due').value=dueDate
+  document.getElementById('hw-folder').value=folder
+  document.getElementById('modal-homework').style.display='flex'
+}
+function closeHwModal(){ document.getElementById('modal-homework').style.display='none' }
+
+async function saveHomework(){
+  const title=document.getElementById('hw-title').value.trim()
+  const description=document.getElementById('hw-desc').value.trim()
+  const due_date=document.getElementById('hw-due').value
+  const drive_folder_link=document.getElementById('hw-folder').value.trim()
+  if(!title){alert('Please enter a homework title.');return}
+  showOverlay('Saving homework...')
+  try{
+    const result=await edgeCall({action:'saveHomework',data:{
+      id:editingId||('HW'+Date.now()),
+      subject_code:tSubjectCode,
+      title,description,due_date:due_date||null,drive_folder_link
+    },token:teacherToken})
+    hideOverlay()
+    if(result.success){closeHwModal();await goToHomework(tSubjectCode);showToast('Homework saved!')}
+    else showToast(result.error||'Save failed','error')
+  }catch(e){hideOverlay();showToast('Connection error','error')}
+}
+
+async function deleteHomeworkItem(id){
+  if(!confirm('Delete this homework?')) return
+  showOverlay('Deleting...')
+  await edgeCall({action:'deleteHomework',id,token:teacherToken})
+  hideOverlay()
+  await goToHomework(tSubjectCode)
+  showToast('Homework deleted.')
+}
+
+// ── SUBJECT SETTINGS ──────────────────────────────────────────
+function showSubjectSettings(){
+  const subjects=getSubjects()
+  document.getElementById('subjects-editor-list').innerHTML=subjects.map((s,i)=>`
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;">
+      <div style="font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--blue);margin-bottom:8px;">Course ${i+1}</div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+        <div><label class="lbl">Name</label><input type="text" id="sname-${i}" value="${esc(s.name)}" placeholder="Course name"/></div>
+        <div><label class="lbl">Code</label><input type="text" id="scode-${i}" value="${esc(s.code)}" placeholder="CODE"/></div>
+      </div>
+    </div>`).join('')
+  document.getElementById('modal-subject').style.display='flex'
+}
+function closeSubjectModal(){ document.getElementById('modal-subject').style.display='none' }
+
+async function saveSubjectSettings(){
+  const subjects=getSubjects().map((s,i)=>({
+    name:(document.getElementById('sname-'+i)?.value||s.name).trim(),
+    code:(document.getElementById('scode-'+i)?.value||s.code).trim().toUpperCase()
+  }))
+  if(subjects.some(s=>!s.name||!s.code)){alert('Please fill in all course names and codes.');return}
+  showOverlay('Saving courses...')
+  try{
+    const result=await edgeCall({action:'saveSettings',data:{subjects},token:teacherToken})
+    hideOverlay()
+    if(result.success){
+      cachedSettings=null
+      closeSubjectModal()
+      await renderTeacherHome()
+      showToast('Courses saved!')
+    }else showToast(result.error||'Save failed','error')
+  }catch(e){hideOverlay();showToast('Connection error','error')}
+}
+
+// ── CONTACT SETTINGS ──────────────────────────────────────────
+function showContactModal(){
+  const c=getContact()
+  document.getElementById('contact-email').value=c.email||''
+  document.getElementById('contact-phone').value=c.phone||''
+  document.getElementById('contact-office').value=c.office||''
+  document.getElementById('contact-error').textContent=''
+  document.getElementById('modal-contact').style.display='flex'
+}
+function closeContactModal(){ document.getElementById('modal-contact').style.display='none' }
+
+async function saveContactSettings(){
+  const email=document.getElementById('contact-email').value.trim()
+  const phone=document.getElementById('contact-phone').value.trim()
+  const office=document.getElementById('contact-office').value.trim()
+  showOverlay('Saving contact info...')
+  try{
+    const result=await edgeCall({action:'saveSettings',data:{contact:{email,phone,office}},token:teacherToken})
+    hideOverlay()
+    if(result.success){
+      cachedSettings=null
+      await loadSettings(true)
+      closeContactModal()
+      showToast('Contact info saved!')
+    }else showToast(result.error||'Save failed','error')
+  }catch(e){hideOverlay();showToast('Connection error','error')}
+}
+
+// ── ADMIN SETTINGS ────────────────────────────────────────────
+function showAdminSettings(){
+  document.getElementById('admin-new-user').value=''
+  document.getElementById('admin-new-pass').value=''
+  document.getElementById('admin-confirm-pass').value=''
+  document.getElementById('admin-settings-error').textContent=''
+  document.getElementById('modal-admin-settings').style.display='flex'
+}
+function closeAdminSettings(){ document.getElementById('modal-admin-settings').style.display='none' }
+
+async function saveAdminSettings(){
+  const newUser=document.getElementById('admin-new-user').value.trim()
+  const newPass=document.getElementById('admin-new-pass').value
+  const confirmPass=document.getElementById('admin-confirm-pass').value
+  const errEl=document.getElementById('admin-settings-error')
+  if(!newUser){errEl.textContent='Username cannot be empty.';return}
+  if(!newPass||newPass.length<6){errEl.textContent='Password must be at least 6 characters.';return}
+  if(newPass!==confirmPass){errEl.textContent='Passwords do not match.';return}
+  showOverlay('Updating credentials...')
+  try{
+    const result=await edgeCall({action:'updateAdminCredentials',username:newUser,password:newPass,token:teacherToken})
+    hideOverlay()
+    if(result.success){closeAdminSettings();showToast('Credentials updated! Please log in again.');setTimeout(teacherLogout,2000)}
+    else errEl.textContent=result.error||'Update failed.'
+  }catch(e){hideOverlay();errEl.textContent='Connection error.'}
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg,type='success'){
+  let t=document.getElementById('sp-toast')
+  if(t) t.remove()
+  t=document.createElement('div')
+  t.id='sp-toast'
+  const isErr=type==='error'
+  t.style.cssText=`position:fixed;bottom:24px;right:24px;
+    background:${isErr?'var(--danger)':'var(--blue)'};
+    color:#fff;padding:10px 22px;border-radius:10px;
+    font-size:14px;font-weight:600;z-index:9999;
+    opacity:0;transition:opacity 0.25s;
+    font-family:'Outfit',sans-serif;
+    box-shadow:0 4px 20px rgba(0,0,0,0.15);
+    max-width:320px;`
+  t.textContent=msg
+  document.body.appendChild(t)
+  requestAnimationFrame(()=>{ t.style.opacity='1' })
+  setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>{ if(t.parentNode) t.remove() },300) },2800)
+}
+
+// ── KEYBOARD ──────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(document.getElementById('screen-login').classList.contains('active')) doLogin()
+  }
+})
 </script>
 </body>
 </html>
